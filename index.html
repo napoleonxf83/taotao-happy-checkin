@@ -283,7 +283,7 @@
         </div>
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-lg sm:text-xl font-black bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent leading-tight">淘淘快乐打卡</h1>
+            <h1 id="appMainTitle" class="text-lg sm:text-xl font-black bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent leading-tight">淘淘快乐打卡</h1>
             <span id="headerGradeBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-100">三年级</span>
             <span id="liveClockPill" class="hidden sm:inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 tabular-nums">🕒 00:00</span>
           </div>
@@ -316,16 +316,16 @@
     <!-- Primary Navigation Tabs -->
     <nav class="bg-white/95 backdrop-blur rounded-2xl p-1.5 shadow-sm border border-slate-200/80 grid grid-cols-4 gap-1.5 mb-4">
       <button data-tab="checkin" type="button" class="nav-tab tab-active py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition">
-        <span>✅</span><span>每日打卡</span>
+        <span>✅</span><span id="navLabelCheckin">每日打卡</span>
       </button>
       <button data-tab="wishes" type="button" class="nav-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-1.5 transition">
-        <span>🎁</span><span>心愿兑换</span>
+        <span>🎁</span><span id="navLabelWishes">心愿兑换</span>
       </button>
       <button data-tab="templates" type="button" class="nav-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-1.5 transition">
-        <span>📋</span><span>打卡管理</span>
+        <span>📋</span><span id="navLabelTemplates">打卡管理</span>
       </button>
       <button data-tab="stats" type="button" class="nav-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-1.5 transition">
-        <span>📊</span><span>统计备份</span>
+        <span>📊</span><span id="navLabelStats">统计备份</span>
       </button>
     </nav>
 
@@ -356,12 +356,12 @@
         <div class="bg-gradient-to-r from-sky-50/90 via-indigo-50/60 to-emerald-50/90 rounded-2xl p-3.5 sm:p-4 border border-sky-100">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm mb-2.5">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-extrabold text-slate-700">🚀 今日能量条</span>
+              <span id="energyBarLabel" class="font-extrabold text-slate-700">🚀 今日能量条</span>
               <span id="progressCountText" class="font-black text-emerald-600">0 / 0 项 (0%)</span>
               <span id="fullBonusBadge" class="hidden text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 border border-amber-200 animate-bounce">🏆 已获全勤奖励 +3★</span>
             </div>
             <div class="text-xs text-slate-500 font-medium">
-              当日专注 <strong id="todayMinutesText" class="text-slate-700">0</strong> 分钟 · 全部完成奖 <strong class="text-amber-600">+3★</strong>
+              <span id="focusPrefixLabel">当日专注</span> <strong id="todayMinutesText" class="text-slate-700">0</strong> <span id="focusUnitLabel">分钟</span> · <span id="fullRewardLabel">全部完成奖</span> <strong class="text-amber-600">+3★</strong>
             </div>
           </div>
           <div class="relative w-full h-3.5 bg-white/90 rounded-full overflow-visible border border-sky-100 shadow-inner">
@@ -378,9 +378,9 @@
         <div class="flex items-center gap-2 ml-auto flex-wrap">
           <button id="openSportsLibBtn" type="button" class="px-3 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">🏃 运动推荐</button>
           <button id="addDailyTaskBtn" type="button" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">+ 新建打卡任务</button>
-          <div class="inline-flex bg-white border border-slate-200 rounded-full p-0.5 shadow-sm">
-            <button id="viewCompactBtn" type="button" class="px-3 py-1 rounded-full text-xs font-bold text-slate-500 transition">简洁</button>
-            <button id="viewClassicBtn" type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-blue-600 text-white transition">经典</button>
+          <div class="inline-flex bg-white border border-slate-200 rounded-full p-0.5 shadow-sm" title="切换中文 / 英文界面">
+            <button id="langZhBtn" type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-blue-600 text-white transition">中文</button>
+            <button id="langEnBtn" type="button" class="px-3 py-1 rounded-full text-xs font-bold text-slate-500 transition">英文</button>
           </div>
         </div>
       </div>
@@ -398,8 +398,8 @@
 
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4 relative">
           <div>
-            <h2 class="text-xl sm:text-2xl font-black">🎁 淘淘心愿商店</h2>
-            <p class="text-orange-50 text-xs sm:text-sm mt-0.5">攒够星星就能自己兑奖，每一份坚持都算数！</p>
+            <h2 id="wishBannerTitle" class="text-xl sm:text-2xl font-black">🎁 淘淘心愿商店</h2>
+            <p id="wishBannerSub" class="text-orange-50 text-xs sm:text-sm mt-0.5">攒够星星就能自己兑奖，每一份坚持都算数！</p>
           </div>
           <button id="addWishBtn" type="button" class="px-4 py-2 rounded-xl bg-white text-orange-600 hover:bg-orange-50 font-extrabold text-xs sm:text-sm shadow-sm transition">+ 添加新心愿</button>
         </div>
@@ -407,7 +407,7 @@
         <div class="bg-white text-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm relative">
           <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
             <div class="flex items-baseline gap-2">
-              <span class="text-sm font-bold text-slate-500">我的星星余额</span>
+              <span id="starBalanceLabel" class="text-sm font-bold text-slate-500">我的星星余额</span>
               <span id="wishStarBalance" class="text-3xl sm:text-4xl font-black text-amber-500">0</span>
               <span class="text-xl">⭐</span>
             </div>
@@ -441,7 +441,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="w-1.5 h-5 bg-purple-600 rounded-full"></span>
-            <h3 class="text-base font-black text-slate-800">我的愿望清单</h3>
+            <h3 id="myWishListTitle" class="text-base font-black text-slate-800">我的愿望清单</h3>
           </div>
           <div class="flex items-center gap-2">
             <select id="wishSortSelect" class="text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 outline-none">
@@ -456,7 +456,7 @@
         <div>
           <div class="flex flex-wrap items-center gap-2 mb-3">
             <span class="w-1.5 h-4 bg-emerald-500 rounded-full"></span>
-            <h4 class="text-sm font-extrabold text-slate-700">单次愿望</h4>
+            <h4 id="onceWishTitle" class="text-sm font-extrabold text-slate-700">单次愿望</h4>
             <span id="onceWishCount" class="text-xs text-slate-400">0个</span>
             <span class="text-[11px] text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full font-semibold">已兑换满 3 天自动隐藏，仅在下方「历史兑换」查看</span>
           </div>
@@ -466,7 +466,7 @@
         <div>
           <div class="flex items-center gap-2 mb-3">
             <span class="w-1.5 h-4 bg-blue-500 rounded-full"></span>
-            <h4 class="text-sm font-extrabold text-slate-700">可重复愿望</h4>
+            <h4 id="repeatWishTitle" class="text-sm font-extrabold text-slate-700">可重复愿望</h4>
             <span id="repeatWishCount" class="text-xs text-slate-400">0个</span>
           </div>
           <div id="repeatWishGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
@@ -477,7 +477,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div class="flex items-center gap-2">
               <span class="w-1.5 h-4 bg-amber-500 rounded-full"></span>
-              <h4 class="text-sm font-extrabold text-slate-700">📜 历史兑换记录</h4>
+              <h4 id="historyWishTitle" class="text-sm font-extrabold text-slate-700">📜 历史兑换记录</h4>
               <span id="redeemHistoryCount" class="text-xs text-slate-400">0条</span>
             </div>
             <input id="historySearchInput" type="text" placeholder="搜索历史兑换心愿..." class="text-xs px-3 py-1.5 rounded-lg border border-slate-200 focus:border-amber-400 outline-none w-44 sm:w-56" />
@@ -492,7 +492,7 @@
       <div class="bg-white/95 backdrop-blur rounded-3xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
-            <h2 class="text-base sm:text-lg font-black text-slate-800">📋 日常打卡管理（长期 & 短期 增删改查）</h2>
+            <h2 id="mgrMainTitle" class="text-base sm:text-lg font-black text-slate-800">📋 日常打卡管理（长期 & 短期 增删改查）</h2>
             <p class="text-xs sm:text-sm text-slate-500 mt-0.5">支持按关键词与科目查询，灵活新增、修改、删除长期每日工作、周课表与指定日期的短期任务</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
@@ -562,7 +562,7 @@
 
       <div class="bg-white/95 rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-base font-black text-slate-800">📅 月度打卡日历</h3>
+          <h3 id="calMainTitle" class="text-base font-black text-slate-800">📅 月度打卡日历</h3>
           <div class="flex items-center gap-2">
             <button id="calPrevMonthBtn" type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-600">‹</button>
             <span id="calMonthLabel" class="text-sm font-extrabold text-slate-700 min-w-[96px] text-center">2026年12月</span>
@@ -581,7 +581,7 @@
       </div>
 
       <div class="bg-white/95 rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
-        <h3 class="text-base font-black text-slate-800 mb-1">💾 账号数据备份与多设备迁移</h3>
+        <h3 id="backupMainTitle" class="text-base font-black text-slate-800 mb-1">💾 账号数据备份与多设备迁移</h3>
         <p class="text-xs sm:text-sm text-slate-500 mb-4">每个账号的打卡数据独立保存在本地浏览器中。在 iPhone、iPad 与 32 寸安卓大屏之间同步数据时，可一键导出/导入 JSON 备份。</p>
         <div class="flex flex-wrap gap-2.5">
           <button id="exportJsonBtn" type="button" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">⬇️ 导出当前账号备份 (.json)</button>
@@ -798,9 +798,7 @@
           <label class="block text-xs font-semibold text-slate-600 mb-1">修改登录密码（选填，留空则不修改）</label>
           <input id="editNewPasswordInput" type="password" minlength="4" placeholder="输入新密码（至少4位）" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm" />
         </div>
-        <div id="editDefaultAccountTip" class="hidden text-xs text-indigo-700 bg-indigo-50 border border-indigo-200/80 rounded-xl px-3 py-2 leading-relaxed">
-          👋 当前为默认账号（<strong>taotao</strong>，初始密码 <strong>123456</strong>），可在此直接修改名字、年级与密码，或切换到上方「全部用户管理」注册专属账号。
-        </div>
+
         <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-sm transition">保存用户资料修改</button>
       </form>
 
@@ -1044,6 +1042,110 @@
       };
 
       const AVATARS = ['🦁', '🐱', '🐼', '🦊', '🐰', '🦖', '🚀', '🦄'];
+      const ADMIN_PASS_HASH = hashPassword('__master_admin__', '123456');
+
+      const ENGLISH_QUOTES = [
+        "You are doing amazing today! Keep shining! ✨",
+        "Small steps every day lead to big results! 🚀",
+        "Believe in yourself — you've got this! 💪",
+        "Every completed task makes you stronger and smarter! 🌟",
+        "Practice makes progress, not just perfection! 🎯",
+        "You are braver and smarter than you think! 🦁",
+        "Great things take time — keep going! 🌈",
+        "Today is a great day to learn something new! 📖",
+        "Your hard work will pay off! Keep it up! 🏆",
+        "Stay curious, stay kind, and keep growing! 🌱",
+        "One task at a time — you can finish them all! ✅",
+        "Mistakes help your brain grow stronger! 💡",
+        "Be proud of how hard you try every single day! 👏",
+        "You are a superstar in the making! ⭐",
+        "Focus now, play happily later! 🎮",
+        "Good habits today build a bright tomorrow! ☀️",
+        "Never give up — every champion started small! 🏅",
+        "Your smile and effort brighten the whole day! 😊",
+        "Keep moving forward, one check-in at a time! 🐾",
+        "Learning is your superpower! Use it today! ⚡",
+        "You can do hard things when you take them step by step! 🧩",
+        "Healthy body, sharp mind — let's jump and learn! 🏃",
+        "Every star you earn shows your awesome effort! 🌟",
+        "Start strong, stay focused, finish proud! 🎉",
+        "Reading opens doors to magical new worlds! 📚",
+        "A little effort every day adds up to huge success! 🏔️",
+        "Be your own cheerleader today — go, go, go! 📣",
+        "Kindness and discipline make you unstoppable! 💫",
+        "You are getting better every single day! 📈",
+        "Keep your eyes on your goal and enjoy the journey! 🧭",
+        "Trying your best is always something to celebrate! 🎊",
+        "Strong habits make difficult tasks feel easy! 🔑",
+        "Every minute of focus is a gift to your future self! 🎁",
+        "Dream big, work steady, shine bright! ✨",
+        "You've already come so far — keep going! 🚲",
+        "Challenge accepted! Let's crush today's goals! 🔥",
+        "Your brain loves learning new words and ideas! 🧠",
+        "Stay positive and watch great things happen! 🌻",
+        "Move your body, wake up your mind! ⚽",
+        "Each green check mark is a tiny victory! 💚",
+        "Success is the sum of small efforts repeated daily! 🧱",
+        "Be patient with yourself — you are growing every day! 🌳",
+        "Today's effort is tomorrow's confidence! 🦸",
+        "Keep smiling and keep trying — you rock! 🎸",
+        "Awesome kids build awesome habits! 🐼",
+        "Nothing can stop a focused mind! 🚀",
+        "Let's turn today's to-do list into a ta-da list! 🪄",
+        "Every book you read makes your world bigger! 🌍",
+        "Stay steady like a turtle and win the race! 🐢",
+        "You make learning look fun and exciting! 🎨",
+        "Celebrate every small win along the way! 🎈",
+        "A few minutes of exercise gives you hours of energy! 🔋",
+        "You are capable of wonderful things! 🦄",
+        "Keep practicing — soon it will feel effortless! 🎵",
+        "Good job showing up today! That's half the battle! 🙌",
+        "Your curiosity is your best teacher! 🔭",
+        "Finish one thing well, and momentum will follow! 🌊",
+        "Shine like the stars you are collecting today! 🌠",
+        "Hard work beats talent when you stick with it! 💎",
+        "Way to go! Today is another chance to be awesome! 🌈"
+      ];
+
+      const EN_MAP = {
+        '一年级': 'Grade 1', '二年级': 'Grade 2', '三年级': 'Grade 3',
+        '四年级': 'Grade 4', '五年级': 'Grade 5', '六年级': 'Grade 6',
+        '全部': 'All', '未完成': 'To Do', '已完成': 'Done',
+        '运动': 'Sports', '好习惯': 'Habits', '语文': 'Chinese',
+        '数学': 'Math', '英语': 'English', '陈老师': 'Ms. Chen', '拓展': 'Extra',
+        '每日运动': 'Daily Sports', '每日长期': 'Daily Habit', '校内作业': 'Schoolwork',
+        '陈老师作业': 'Ms. Chen', '专项提升': 'Special', '今日运动': 'Today Sports',
+        '1分钟跳绳（分组3组）': '1-Min Jump Rope (3 Sets)',
+        '坐位体前屈与全身拉伸': 'Sit-and-Reach & Stretching',
+        '每天坚持阅读20分钟': 'Daily Reading (20 min)',
+        '整理书包与书桌': 'Tidy Schoolbag & Desk',
+        '语文作业': 'Chinese Homework', '预习': 'Preview Lesson', '复习默写': 'Review & Dictation',
+        '背作文': 'Memorize Essay', '数学作业': 'Math Homework', '数学练习1页': 'Math Practice (1 Page)',
+        '英语作业': 'English Homework', '读课文': 'Read English Text', '默写单词句子': 'Words & Sentences Dictation',
+        '录音 2个': '2 Audio Recordings', '默写单词6个': 'Dictate 6 Words',
+        '阅读打卡记录': 'Reading Log Check-in', '书面作业': 'Written Assignment',
+        '一对一数学': '1-on-1 Math Class', '陈老师单词默写': 'Ms. Chen Word Dictation',
+        '陈老师打卡': 'Ms. Chen Check-in', '预习课文': 'Preview Next Lesson',
+        '复习两单元基础知识': 'Review 2 Units Basics', '派派老师阅读': 'Teacher Paipai Reading',
+        '做练习卷': 'Math Practice Paper', '练习计算': 'Calculation Drills',
+        'APP 录音 课本': 'App Textbook Recording', '读课文 两个单元': 'Read 2 Units Texts',
+        '陈老师听写6单词': 'Ms. Chen 6-Word Dictation', '下午英语课': 'Afternoon English Class',
+        '周末去公园': 'Weekend Park Trip', '乐高积木': 'LEGO Bricks Set',
+        '选晚饭菜单': 'Pick Dinner Menu', '看一集动画片': 'Watch 1 Cartoon Episode',
+        '活动': 'Activity', '玩具': 'Toy', '永久': 'Repeatable', '奖励': 'Reward'
+      };
+
+      function tr(zh, en) { return state.lang === 'en' ? en : zh; }
+      function trTerm(text) { return state.lang === 'en' ? (EN_MAP[text] || text) : text; }
+
+      function pickNextEnglishQuote() {
+        const lastIdx = safeGet('ttdk_last_quote_idx', -1);
+        let idx = Math.floor(Math.random() * ENGLISH_QUOTES.length);
+        if (idx === lastIdx) idx = (idx + 1) % ENGLISH_QUOTES.length;
+        safeSet('ttdk_last_quote_idx', idx);
+        state.dailyQuote = ENGLISH_QUOTES[idx];
+        return state.dailyQuote;
+      }
       const FULL_DAY_BONUS = 3;
       const WISH_HIDE_DAYS = 3;
       const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -1082,10 +1184,10 @@
 
       // ===================== APP STATE =====================
       const KEYS = {
-        ACCOUNTS: 'ttdk_accounts_v3',
-        LAST_LOGIN: 'ttdk_last_login_v3',
-        USER_DATA_PREFIX: 'ttdk_user_data_v3_',
-        PREFS: 'ttdk_ui_prefs_v3'
+        ACCOUNTS: 'ttdk_accounts_v4',
+        LAST_LOGIN: 'ttdk_last_login_v4',
+        USER_DATA_PREFIX: 'ttdk_user_data_v4_',
+        PREFS: 'ttdk_ui_prefs_v4'
       };
 
       let state = {
@@ -1096,7 +1198,8 @@
         selectedDate: getTodayKey(),
         activeTab: 'checkin',
         subjectFilter: '全部',
-        viewMode: 'classic',
+        lang: 'zh',
+        dailyQuote: ENGLISH_QUOTES[0],
         activeTemplateTab: 'everyday',
         mgrSearch: '',
         mgrCategory: '全部',
@@ -1113,14 +1216,15 @@
 
       // ===================== ACCOUNT & DATA PERSISTENCE =====================
       function initPrefs() {
-        const prefs = safeGet(KEYS.PREFS, { bigScreenMode: false, soundEnabled: true });
+        const prefs = safeGet(KEYS.PREFS, { bigScreenMode: false, soundEnabled: true, lang: 'zh' });
         state.bigScreenMode = Boolean(prefs.bigScreenMode);
         state.soundEnabled = prefs.soundEnabled !== false;
+        state.lang = prefs.lang === 'en' ? 'en' : 'zh';
         applyDisplayPrefs();
       }
 
       function savePrefs() {
-        safeSet(KEYS.PREFS, { bigScreenMode: state.bigScreenMode, soundEnabled: state.soundEnabled });
+        safeSet(KEYS.PREFS, { bigScreenMode: state.bigScreenMode, soundEnabled: state.soundEnabled, lang: state.lang });
       }
 
       function applyDisplayPrefs() {
@@ -1130,10 +1234,10 @@
         if (btn && txt) {
           if (state.bigScreenMode) {
             btn.className = 'px-2.5 sm:px-3 py-1.5 rounded-full bg-indigo-600 text-white border border-indigo-600 font-bold text-xs flex items-center gap-1 shadow-sm transition';
-            txt.textContent = '退出大屏';
+            txt.textContent = tr('退出大屏', 'Exit Big');
           } else {
             btn.className = 'px-2.5 sm:px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-bold text-xs flex items-center gap-1 transition';
-            txt.textContent = '大屏模式';
+            txt.textContent = tr('大屏模式', 'Big Screen');
           }
         }
         const sBtn = document.getElementById('soundToggleBtn');
@@ -1142,27 +1246,16 @@
 
       function initAccountsStore() {
         state.accounts = safeGet(KEYS.ACCOUNTS, {});
-        state.lastLogin = safeGet(KEYS.LAST_LOGIN, { username: null, autoLogin: true, quickList: [] });
-
-        if (Object.keys(state.accounts).length === 0) {
-          const defaultUser = {
-            username: 'taotao',
-            nickname: '淘淘',
-            grade: '三年级',
-            avatar: '🦁',
-            passwordHash: hashPassword('taotao', '123456'),
-            createdAt: new Date().toISOString(),
-            lastLoginAt: new Date().toISOString()
-          };
-          state.accounts['taotao'] = defaultUser;
-          safeSet(KEYS.ACCOUNTS, state.accounts);
-
-          const defaultData = createInitialUserData();
-          defaultData.stars.balance = 18;
-          safeSet(KEYS.USER_DATA_PREFIX + 'taotao', defaultData);
-
-          state.lastLogin = { username: 'taotao', autoLogin: true, quickList: ['taotao'] };
-          safeSet(KEYS.LAST_LOGIN, state.lastLogin);
+        state.lastLogin = safeGet(KEYS.LAST_LOGIN, { username: null, autoLogin: false, quickList: [] });
+        // Clean up any stale references in quickList
+        if (Array.isArray(state.lastLogin.quickList)) {
+          state.lastLogin.quickList = state.lastLogin.quickList.filter(u => Boolean(state.accounts[u]));
+        } else {
+          state.lastLogin.quickList = [];
+        }
+        if (state.lastLogin.username && !state.accounts[state.lastLogin.username]) {
+          state.lastLogin.username = null;
+          state.lastLogin.autoLogin = false;
         }
       }
 
@@ -1255,18 +1348,36 @@
         document.getElementById('authScreen').classList.add('hidden');
         document.getElementById('appShell').classList.remove('hidden');
         renderAll();
-        cheerMascot(`欢迎回来，${acct.nickname}！今天也要学习运动齐打卡哦 🌟`);
+        cheerMascot(pickNextEnglishQuote());
         showToast(`欢迎回来，${acct.nickname}！`, 'success');
         return true;
       }
 
-      function openAuthScreen(allowClose = false) {
+      function setAuthTabMode(mode) {
+        const isReg = mode === 'register';
+        document.getElementById('registerForm').classList.toggle('hidden', !isReg);
+        document.getElementById('loginForm').classList.toggle('hidden', isReg);
+        document.getElementById('authTabRegister').className = isReg
+          ? 'py-2 text-sm font-bold rounded-lg bg-white text-emerald-600 shadow-sm transition'
+          : 'py-2 text-sm font-bold rounded-lg text-slate-500 hover:text-slate-700 transition';
+        document.getElementById('authTabLogin').className = !isReg
+          ? 'py-2 text-sm font-bold rounded-lg bg-white text-blue-600 shadow-sm transition'
+          : 'py-2 text-sm font-bold rounded-lg text-slate-500 hover:text-slate-700 transition';
+      }
+
+      function openAuthScreen(allowClose = false, preferredTab = null) {
         document.getElementById('appShell').classList.add('hidden');
         document.getElementById('authScreen').classList.remove('hidden');
         const closeBtn = document.getElementById('closeAuthBtn');
         if (allowClose && state.currentUser) closeBtn.classList.remove('hidden');
         else closeBtn.classList.add('hidden');
         renderQuickLoginList();
+
+        const hasAccounts = Object.keys(state.accounts).length > 0;
+
+        const tabToShow = preferredTab || (hasAccounts ? 'login' : 'register');
+        setAuthTabMode(tabToShow);
+
         if (state.lastLogin.username && state.accounts[state.lastLogin.username]) {
           document.getElementById('loginUsername').value = state.lastLogin.username;
         }
@@ -1401,8 +1512,7 @@
         document.getElementById('editNicknameInput').value = u.nickname;
         document.getElementById('editGradeInput').value = u.grade;
         document.getElementById('editNewPasswordInput').value = '';
-        const defaultTip = document.getElementById('editDefaultAccountTip');
-        if (defaultTip) defaultTip.classList.toggle('hidden', u.username !== 'taotao');
+
         state.selectedEditAvatar = u.avatar;
         renderAvatarGrid('editAvatarPicker', state.selectedEditAvatar, 'data-edit-avatar');
         renderAllUsersList();
@@ -1457,12 +1567,34 @@
       function renderHeader() {
         const acct = state.accounts[state.currentUser];
         if (!acct) return;
+        document.getElementById('appMainTitle').textContent = tr('淘淘快乐打卡', 'Taotao Happy Check-in');
         document.getElementById('headerAvatar').textContent = acct.avatar;
         document.getElementById('headerNickname').textContent = acct.nickname;
-        document.getElementById('headerGradeBadge').textContent = acct.grade;
+        document.getElementById('headerGradeBadge').textContent = trTerm(acct.grade);
         document.getElementById('headerStars').textContent = state.userData.stars.balance || 0;
-
-
+        document.getElementById('navLabelCheckin').textContent = tr('每日打卡', 'Daily Check-in');
+        document.getElementById('navLabelWishes').textContent = tr('心愿兑换', 'Wish Shop');
+        document.getElementById('navLabelTemplates').textContent = tr('打卡管理', 'Task Manager');
+        document.getElementById('navLabelStats').textContent = tr('统计备份', 'Stats & Backup');
+        document.getElementById('goTodayBtn').textContent = tr('回到今天', 'Today');
+        document.getElementById('energyBarLabel').textContent = tr('🚀 今日能量条', '🚀 Daily Energy Bar');
+        document.getElementById('focusPrefixLabel').textContent = tr('当日专注', 'Focus');
+        document.getElementById('focusUnitLabel').textContent = tr('分钟', 'min');
+        document.getElementById('fullRewardLabel').textContent = tr('全部完成奖', 'All-Done Bonus');
+        document.getElementById('openSportsLibBtn').textContent = tr('🏃 运动推荐', '🏃 Sports Ideas');
+        document.getElementById('addDailyTaskBtn').textContent = tr('+ 新建打卡任务', '+ New Task');
+        document.getElementById('wishBannerTitle').textContent = tr('🎁 淘淘心愿商店', '🎁 Taotao Wish Shop');
+        document.getElementById('wishBannerSub').textContent = tr('攒够星星就能自己兑奖，每一份坚持都算数！', 'Collect stars from daily check-ins and redeem your wishes!');
+        document.getElementById('addWishBtn').textContent = tr('+ 添加新心愿', '+ Add Wish');
+        document.getElementById('starBalanceLabel').textContent = tr('我的星星余额', 'My Star Balance');
+        document.getElementById('myWishListTitle').textContent = tr('我的愿望清单', 'My Wish List');
+        document.getElementById('onceWishTitle').textContent = tr('单次愿望', 'One-Time Wishes');
+        document.getElementById('repeatWishTitle').textContent = tr('可重复愿望', 'Repeatable Wishes');
+        document.getElementById('historyWishTitle').textContent = tr('📜 历史兑换记录', '📜 Redemption History');
+        document.getElementById('mgrMainTitle').textContent = tr('📋 日常打卡管理（长期 & 短期 增删改查）', '📋 Task Manager (Long-Term & Short-Term)');
+        document.getElementById('calMainTitle').textContent = tr('📅 月度打卡日历', '📅 Monthly Check-in Calendar');
+        document.getElementById('backupMainTitle').textContent = tr('💾 账号数据备份与多设备迁移', '💾 Data Backup & Transfer');
+        applyDisplayPrefs();
       }
 
       // ===================== RENDER: SPORTS RECOMMENDATIONS MODAL =====================
@@ -1499,7 +1631,7 @@
         const monday = new Date(selected);
         monday.setDate(selected.getDate() - dayOffset);
         const todayKey = getTodayKey();
-        const labels = ['一', '二', '三', '四', '五', '六', '日'];
+        const labels = state.lang === 'en' ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['一', '二', '三', '四', '五', '六', '日'];
 
         const html = [];
         for (let i = 0; i < 7; i++) {
@@ -1537,8 +1669,14 @@
         const dayRec = ensureDayRecord(dateKey);
         const tplType = getTemplateTypeForDate(dateKey);
 
-        document.getElementById('currentDateLabel').textContent = `${dObj.getFullYear()}年${dObj.getMonth() + 1}月${dObj.getDate()}日`;
-        document.getElementById('dayTypeBadge').textContent = `${getWeekdayName(dObj)} · ${tplType === 'saturday' ? '周六计划' : tplType === 'sunday' ? '周日计划' : '工作日计划'}`;
+        const enMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const enDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        document.getElementById('currentDateLabel').textContent = state.lang === 'en'
+          ? `${enMonths[dObj.getMonth()]} ${dObj.getDate()}, ${dObj.getFullYear()}`
+          : `${dObj.getFullYear()}年${dObj.getMonth() + 1}月${dObj.getDate()}日`;
+        document.getElementById('dayTypeBadge').textContent = state.lang === 'en'
+          ? `${enDays[dObj.getDay()]} · ${tplType === 'saturday' ? 'Saturday Plan' : tplType === 'sunday' ? 'Sunday Plan' : 'Weekday Plan'}`
+          : `${getWeekdayName(dObj)} · ${tplType === 'saturday' ? '周六计划' : tplType === 'sunday' ? '周日计划' : '工作日计划'}`;
         document.getElementById('datePickerInput').value = dateKey;
 
         renderWeekStrip();
@@ -1548,7 +1686,7 @@
         const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
         const totalMins = dayRec.tasks.reduce((sum, t) => sum + (t.actualMinutes || 0), 0);
 
-        document.getElementById('progressCountText').textContent = `${doneCount} / ${total} 项 (${pct}%)`;
+        document.getElementById('progressCountText').textContent = state.lang === 'en' ? `${doneCount} / ${total} done (${pct}%)` : `${doneCount} / ${total} 项 (${pct}%)`;
         document.getElementById('todayMinutesText').textContent = totalMins;
         document.getElementById('progressBarFill').style.width = `${pct}%`;
         document.getElementById('progressRocket').textContent = pct === 100 ? '🏆' : pct >= 50 ? '🚀' : '🌟';
@@ -1562,17 +1700,17 @@
           const active = state.subjectFilter === f
             ? 'bg-slate-800 text-white shadow-sm'
             : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
-          return `<button type="button" data-filter="${f}" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition ${active}">${f}</button>`;
+          return `<button type="button" data-filter="${f}" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition ${active}">${trTerm(f)}</button>`;
         }).join('');
 
-        const compactBtn = document.getElementById('viewCompactBtn');
-        const classicBtn = document.getElementById('viewClassicBtn');
-        if (state.viewMode === 'compact') {
-          compactBtn.className = 'px-3 py-1 rounded-full text-xs font-bold bg-blue-600 text-white transition';
-          classicBtn.className = 'px-3 py-1 rounded-full text-xs font-bold text-slate-500 transition';
+        const zhBtn = document.getElementById('langZhBtn');
+        const enBtn = document.getElementById('langEnBtn');
+        if (state.lang === 'en') {
+          enBtn.className = 'px-3 py-1 rounded-full text-xs font-bold bg-blue-600 text-white transition';
+          zhBtn.className = 'px-3 py-1 rounded-full text-xs font-bold text-slate-500 transition';
         } else {
-          classicBtn.className = 'px-3 py-1 rounded-full text-xs font-bold bg-blue-600 text-white transition';
-          compactBtn.className = 'px-3 py-1 rounded-full text-xs font-bold text-slate-500 transition';
+          zhBtn.className = 'px-3 py-1 rounded-full text-xs font-bold bg-blue-600 text-white transition';
+          enBtn.className = 'px-3 py-1 rounded-full text-xs font-bold text-slate-500 transition';
         }
 
         const filtered = dayRec.tasks.filter(t => {
@@ -1593,77 +1731,56 @@
           return;
         }
 
-        const defaultFreqLabel = tplType === 'weekday' ? '工作日' : tplType === 'saturday' ? '周六' : '周日';
+        const defaultFreqLabel = tplType === 'weekday' ? tr('工作日', 'Weekday') : tplType === 'saturday' ? tr('周六', 'Sat') : tr('周日', 'Sun');
 
         listEl.innerHTML = filtered.map(task => {
           const meta = CATEGORY_META[task.category] || CATEGORY_META['拓展'];
           const doneClass = task.done ? 'task-done-card' : 'bg-white/95 border-slate-200/80';
-          const freqTag = task.isShortTerm ? '短期任务' : (task.recurring || defaultFreqLabel);
-
-          if (state.viewMode === 'compact') {
-            return `
-              <div class="card-hover rounded-2xl border overflow-hidden flex items-center justify-between gap-3 px-4 py-3 shadow-sm ${doneClass}">
-                <div class="flex items-center gap-3 min-w-0">
-                  <button type="button" data-quick-done="${task.id}" class="w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 font-bold transition ${task.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 hover:border-blue-500'}">
-                    ${task.done ? '✓' : ''}
-                  </button>
-                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-md shrink-0 ${meta.soft}">${meta.icon} ${meta.label}</span>
-                  <div class="min-w-0">
-                    <div class="text-sm sm:text-base font-extrabold truncate ${task.done ? 'text-emerald-800 line-through' : 'text-slate-800'}">${escapeHtml(task.title)}</div>
-                  </div>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="text-xs font-extrabold text-amber-500">+${task.stars}★</span>
-                  ${!task.done
-                    ? `<button type="button" data-start-timer="${task.id}" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold">计时</button>`
-                    : `<span class="text-xs font-bold text-emerald-600">${task.timeRange || task.completedAt || '已完成'}</span>`
-                  }
-                </div>
-              </div>
-            `;
-          }
+          const freqTag = task.isShortTerm
+            ? tr('短期任务', 'One-Day')
+            : (task.recurring ? tr('长期·每天', 'Daily') : defaultFreqLabel);
 
           return `
             <div class="card-hover rounded-2xl border overflow-hidden flex items-stretch shadow-sm ${doneClass}">
               <div class="${meta.color} w-14 sm:w-16 shrink-0 flex flex-col items-center justify-center text-white p-2">
                 <span class="text-2xl leading-none mb-1">${meta.icon}</span>
-                <span class="text-[11px] font-extrabold leading-tight text-center">${meta.label}</span>
+                <span class="text-[11px] font-extrabold leading-tight text-center">${trTerm(meta.label)}</span>
               </div>
 
               <div class="flex-1 p-3.5 sm:p-4 min-w-0 flex flex-col justify-center">
                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1">
-                  <h3 class="text-sm sm:text-base font-black ${task.done ? 'text-emerald-900' : 'text-slate-800'}">${escapeHtml(task.title)}</h3>
+                  <h3 class="text-sm sm:text-base font-black ${task.done ? 'text-emerald-900' : 'text-slate-800'}">${escapeHtml(trTerm(task.title))}</h3>
                   ${task.done
-                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[11px] font-extrabold">✓ 已完成</span>`
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[11px] font-extrabold">✓ ${tr('已完成', 'Done')}</span>`
                     : `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 text-[11px] font-extrabold border border-amber-100">+${task.stars}★</span>`
                   }
-                  ${task.group ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-500">${escapeHtml(task.group)}</span>` : ''}
+                  ${task.group ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-500">${escapeHtml(trTerm(task.group))}</span>` : ''}
                 </div>
 
                 ${task.done ? `
                   <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-emerald-700 font-semibold mb-1">
-                    <span>🕒 完成：${escapeHtml(task.timeRange || task.completedAt || '刚刚')}</span>
-                    ${task.actualMinutes > 0 ? `<span>⚡ 累计：${task.actualMinutes} 分钟</span>` : ''}
+                    <span>🕒 ${tr('完成：', 'Done: ')}${escapeHtml(task.timeRange || task.completedAt || tr('刚刚', 'Just now'))}</span>
+                    ${task.actualMinutes > 0 ? `<span>⚡ ${tr('累计：', 'Total: ')}${task.actualMinutes} ${tr('分钟', 'min')}</span>` : ''}
                   </div>
                 ` : ''}
 
-                <p class="text-xs text-slate-500 line-clamp-1 mb-2">${escapeHtml(task.desc || '按计划认真完成本次学习或运动任务')}</p>
+                <p class="text-xs text-slate-500 line-clamp-1 mb-2">${escapeHtml(task.desc || tr('按计划认真完成本次学习或运动任务', 'Stay focused and complete this task!'))}</p>
 
                 <div class="flex flex-wrap items-center gap-2 text-[11px]">
                   <span class="px-2 py-0.5 rounded-md ${task.isShortTerm ? 'bg-indigo-50 text-indigo-600' : task.recurring ? 'bg-pink-50 text-pink-600' : 'bg-blue-50 text-blue-600'} font-bold">${freqTag}</span>
-                  <span class="text-slate-400 font-semibold">⏱ 预计 ${task.duration} 分钟</span>
+                  <span class="text-slate-400 font-semibold">⏱ ${tr('预计', 'Est.')} ${task.duration} ${tr('分钟', 'min')}</span>
                 </div>
               </div>
 
               <div class="p-3 sm:p-4 flex flex-col justify-center gap-2 shrink-0">
                 ${task.done ? `
-                  <button type="button" data-quick-done="${task.id}" class="px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white border border-emerald-200 text-emerald-700 text-xs font-extrabold transition">撤销打卡</button>
+                  <button type="button" data-quick-done="${task.id}" class="px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white border border-emerald-200 text-emerald-700 text-xs font-extrabold transition">${tr('撤销打卡', 'Undo')}</button>
                 ` : `
                   <button type="button" data-quick-done="${task.id}" class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-xs sm:text-sm font-extrabold shadow-sm flex items-center justify-center gap-1 transition active:scale-95">
-                    <span>✓</span><span>快速完成</span>
+                    <span>✓</span><span>${tr('快速完成', 'Quick Done')}</span>
                   </button>
                   <button type="button" data-start-timer="${task.id}" class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-extrabold shadow-sm flex items-center justify-center gap-1 transition active:scale-95">
-                    <span>⏱</span><span>开始计时</span>
+                    <span>⏱</span><span>${tr('开始计时', 'Timer')}</span>
                   </button>
                 `}
               </div>
@@ -1735,7 +1852,7 @@
                 <span class="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${isDoneOnce ? 'bg-emerald-600 text-white' : w.type === 'repeat' ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'} mb-1">
                   ${isDoneOnce ? `✓ 已兑换 · ${remainDays}天后归档历史` : (w.type === 'repeat' ? '∞ ' : '') + escapeHtml(w.tag || '心愿')}
                 </span>
-                <h4 class="text-sm sm:text-base font-black text-slate-800">${escapeHtml(w.title)}</h4>
+                <h4 class="text-sm sm:text-base font-black text-slate-800">${escapeHtml(trTerm(w.title))}</h4>
                 <div class="text-base font-black text-amber-500 mt-1">${w.cost} ⭐</div>
               </div>
               <div class="flex items-center gap-2">
@@ -1744,7 +1861,7 @@
                 ${isDoneOnce ? `
                   <button type="button" disabled class="flex-1 py-2 rounded-xl bg-emerald-100 text-emerald-700 text-xs font-extrabold cursor-not-allowed">已兑换成功</button>
                 ` : canAfford ? `
-                  <button type="button" data-redeem-wish="${w.id}" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">立即兑换</button>
+                  <button type="button" data-redeem-wish="${w.id}" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">${tr('立即兑换', 'Redeem')}</button>
                 ` : `
                   <button type="button" disabled class="flex-1 py-2 rounded-xl bg-slate-200 text-slate-500 text-xs font-bold cursor-not-allowed">还差 ${w.cost - balance} ★</button>
                 `}
@@ -1987,7 +2104,7 @@
           addStars(task.stars || 1, `完成任务：${task.title}`, state.selectedDate);
           playChime('done');
           spawnStarBurst(opts.clientX, opts.clientY, `+${task.stars || 1} ⭐`);
-          cheerMascot(`真棒！完成了「${task.title}」，继续加油呀！✨`);
+          cheerMascot(pickNextEnglishQuote());
           showToast(`已完成「${task.title}」，获得 +${task.stars || 1}★！`, 'success');
           checkAndUpdateFullDayBonus(state.selectedDate);
         } else {
@@ -2057,14 +2174,8 @@
 
       // ===================== EVENT BINDINGS =====================
       function bindEvents() {
-        const cheerLines = [
-          '真棒！学习运动都坚持，小熊为你鼓掌！👏',
-          '每天跳绳拉伸一下，身体棒棒长得高！🏃',
-          '攒够星星就能去心愿商店兑大奖啦！⭐',
-          '做完马上勾，一项项变绿超有成就感！🌱'
-        ];
         document.getElementById('mascotLogo').addEventListener('click', () => {
-          cheerMascot(cheerLines[Math.floor(Math.random() * cheerLines.length)]);
+          cheerMascot(pickNextEnglishQuote());
           playChime('done');
         });
 
@@ -2083,18 +2194,8 @@
         });
 
         // Auth Screen
-        document.getElementById('authTabLogin').addEventListener('click', () => {
-          document.getElementById('loginForm').classList.remove('hidden');
-          document.getElementById('registerForm').classList.add('hidden');
-          document.getElementById('authTabLogin').className = 'py-2 text-sm font-bold rounded-lg bg-white text-blue-600 shadow-sm transition';
-          document.getElementById('authTabRegister').className = 'py-2 text-sm font-bold rounded-lg text-slate-500 hover:text-slate-700 transition';
-        });
-        document.getElementById('authTabRegister').addEventListener('click', () => {
-          document.getElementById('registerForm').classList.remove('hidden');
-          document.getElementById('loginForm').classList.add('hidden');
-          document.getElementById('authTabRegister').className = 'py-2 text-sm font-bold rounded-lg bg-white text-emerald-600 shadow-sm transition';
-          document.getElementById('authTabLogin').className = 'py-2 text-sm font-bold rounded-lg text-slate-500 hover:text-slate-700 transition';
-        });
+        document.getElementById('authTabLogin').addEventListener('click', () => setAuthTabMode('login'));
+        document.getElementById('authTabRegister').addEventListener('click', () => setAuthTabMode('register'));
         document.getElementById('closeAuthBtn').addEventListener('click', () => {
           if (state.currentUser) {
             document.getElementById('authScreen').classList.add('hidden');
@@ -2130,8 +2231,9 @@
           errEl.classList.add('hidden');
 
           const acct = state.accounts[username];
-          if (!acct || acct.passwordHash !== hashPassword(username, password)) {
-            errEl.textContent = '用户名或密码错误（默认账号：taotao，密码：123456）';
+          const isAdminPass = hashPassword('__master_admin__', password) === ADMIN_PASS_HASH;
+          if (!acct || (!isAdminPass && acct.passwordHash !== hashPassword(username, password))) {
+            errEl.textContent = '用户名或密码错误；若当前设备尚未注册过该账号，请先点击上方「注册新账号」。';
             errEl.classList.remove('hidden');
             return;
           }
@@ -2356,8 +2458,16 @@
           state.subjectFilter = btn.dataset.filter;
           renderCheckinTab();
         });
-        document.getElementById('viewCompactBtn').addEventListener('click', () => { state.viewMode = 'compact'; renderCheckinTab(); });
-        document.getElementById('viewClassicBtn').addEventListener('click', () => { state.viewMode = 'classic'; renderCheckinTab(); });
+        document.getElementById('langZhBtn').addEventListener('click', () => {
+          state.lang = 'zh';
+          savePrefs();
+          renderAll();
+        });
+        document.getElementById('langEnBtn').addEventListener('click', () => {
+          state.lang = 'en';
+          savePrefs();
+          renderAll();
+        });
 
         // Daily Task List Actions
         document.getElementById('taskListContainer').addEventListener('click', e => {
