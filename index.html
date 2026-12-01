@@ -1,0 +1,2772 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="淘淘快乐打卡" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#3b82f6" />
+  <link rel="manifest" href="manifest.json" />
+  <title>淘淘快乐打卡 · 小学生每日学习与运动习惯打卡</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    /* iPad & 32-inch Android Landscape Widescreen / 2K / 4K auto scaling */
+    @media (min-width: 1280px) and (orientation: landscape) {
+      .app-container { max-width: min(94vw, 1480px) !important; }
+    }
+    @media (min-width: 1536px) and (orientation: landscape) {
+      html { font-size: 18px; }
+      .app-container { max-width: min(94vw, 1680px) !important; }
+      .task-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+    }
+    @media (min-width: 1920px) and (orientation: landscape) {
+      html { font-size: 20px; }
+      .app-container { max-width: min(94vw, 1820px) !important; }
+    }
+    @media (min-width: 2560px) { html { font-size: 24px; } }
+
+    /* Manual 32-inch Android Landscape Big-Screen Mode */
+    html.big-screen-mode { font-size: 20px; }
+    html.big-screen-mode .app-container { max-width: 95vw !important; }
+    html.big-screen-mode .task-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    @media (min-width: 1400px) and (orientation: landscape) {
+      html.big-screen-mode .task-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background-color: #f3f7ff;
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(147, 197, 253, 0.25) 0%, transparent 32%),
+        radial-gradient(circle at 88% 12%, rgba(253, 224, 71, 0.22) 0%, transparent 30%),
+        radial-gradient(circle at 80% 85%, rgba(167, 243, 208, 0.22) 0%, transparent 34%),
+        radial-gradient(#dbeafe 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+      color: #1e293b;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(5rem + var(--safe-bottom));
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    .tab-active {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
+    }
+
+    .wish-banner {
+      background: linear-gradient(135deg, #ff7a18 0%, #ff9f1c 58%, #ffc233 100%);
+    }
+
+    .card-hover {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.25s ease, border-color 0.25s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+    }
+
+    .task-done-card {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%) !important;
+      border-color: #6ee7b7 !important;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop { animation: popIn 0.22s ease-out forwards; }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(1.5deg); }
+    }
+    .animate-float { animation: floatBob 3.2s ease-in-out infinite; }
+
+    @keyframes mascotCheer {
+      0% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.16) rotate(-8deg); }
+      50% { transform: scale(1.2) rotate(8deg); }
+      75% { transform: scale(1.12) rotate(-4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .animate-cheer { animation: mascotCheer 0.65s ease-in-out; }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.45; transform: scale(0.88); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    .animate-twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+
+    @keyframes starRise {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
+      50% { opacity: 1; transform: translate(-50%, -36px) scale(1.25); }
+      100% { opacity: 0; transform: translate(-50%, -74px) scale(1.05); }
+    }
+    .star-burst {
+      position: fixed;
+      z-index: 60;
+      pointer-events: none;
+      font-weight: 900;
+      color: #f59e0b;
+      text-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+      animation: starRise 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- Decorative Floating Clouds & Stars -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10" aria-hidden="true">
+    <svg class="absolute top-6 left-6 w-20 h-12 text-white/75 animate-float" viewBox="0 0 120 64" fill="currentColor">
+      <path d="M28 54h64a18 18 0 0 0 2-35.9A24 24 0 0 0 48 14a20 20 0 0 0-22 14.5A14 14 0 0 0 28 54Z"/>
+    </svg>
+    <svg class="absolute top-14 right-10 w-16 h-10 text-white/65 animate-float" style="animation-delay:1.1s" viewBox="0 0 120 64" fill="currentColor">
+      <path d="M28 54h64a18 18 0 0 0 2-35.9A24 24 0 0 0 48 14a20 20 0 0 0-22 14.5A14 14 0 0 0 28 54Z"/>
+    </svg>
+    <svg class="absolute top-28 right-1/4 w-6 h-6 text-amber-300 animate-twinkle" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 2l2.6 6.7L21 11l-6.4 2.3L12 20l-2.6-6.7L3 11l6.4-2.3L12 2z"/>
+    </svg>
+    <svg class="absolute bottom-24 left-10 w-5 h-5 text-sky-300 animate-twinkle" style="animation-delay:0.8s" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 2l2.6 6.7L21 11l-6.4 2.3L12 20l-2.6-6.7L3 11l6.4-2.3L12 2z"/>
+    </svg>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+  <!-- ==================== AUTH / QUICK LOGIN SCREEN ==================== -->
+  <div id="authScreen" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-sky-100 via-indigo-50 to-amber-100">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-white overflow-hidden animate-pop">
+      <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-500 px-6 py-6 text-white text-center relative">
+        <button id="closeAuthBtn" type="button" class="hidden absolute top-4 right-4 text-white/80 hover:text-white bg-white/15 hover:bg-white/25 rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold" title="返回">✕</button>
+        <div class="w-16 h-16 mx-auto mb-2.5 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center shadow-inner animate-float">
+          <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none">
+            <circle cx="17" cy="18" r="8" fill="#FDE68A"/>
+            <circle cx="47" cy="18" r="8" fill="#FDE68A"/>
+            <circle cx="17" cy="18" r="4.5" fill="#F59E0B"/>
+            <circle cx="47" cy="18" r="4.5" fill="#F59E0B"/>
+            <circle cx="32" cy="35" r="21" fill="#FEF3C7"/>
+            <circle cx="24" cy="32" r="2.8" fill="#1E293B"/>
+            <circle cx="40" cy="32" r="2.8" fill="#1E293B"/>
+            <circle cx="25" cy="31" r="1" fill="#FFFFFF"/>
+            <circle cx="41" cy="31" r="1" fill="#FFFFFF"/>
+            <ellipse cx="18.5" cy="38" rx="3.5" ry="2" fill="#FDA4AF" opacity="0.75"/>
+            <ellipse cx="45.5" cy="38" rx="3.5" ry="2" fill="#FDA4AF" opacity="0.75"/>
+            <ellipse cx="32" cy="38" rx="5.5" ry="4" fill="#FFFFFF"/>
+            <circle cx="32" cy="36.5" r="2" fill="#92400E"/>
+            <path d="M29 40.5c1.5 1.6 4.5 1.6 6 0" stroke="#92400E" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M51 9l1.4 3.5L56 14l-3.6 1.5L51 19l-1.4-3.5L46 14l3.6-1.5L51 9z" fill="#FBBF24"/>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-black tracking-tight">淘淘快乐打卡</h1>
+        <p class="text-blue-100 text-sm mt-1">每天进步一点点 · 学习运动齐打卡</p>
+      </div>
+
+      <div class="p-6">
+        <div id="quickLoginSection" class="hidden mb-5">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">已保存账号 · 一键快速登录</span>
+            <span class="text-xs text-blue-600 font-medium">打卡数据跟随账号</span>
+          </div>
+          <div id="quickLoginList" class="space-y-2 max-h-44 overflow-y-auto pr-0.5"></div>
+          <div class="relative my-4">
+            <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
+            <div class="relative flex justify-center text-xs"><span class="bg-white px-2.5 text-slate-400">或使用密码登录 / 注册新账号</span></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl mb-5">
+          <button id="authTabLogin" type="button" class="py-2 text-sm font-bold rounded-lg bg-white text-blue-600 shadow-sm transition">账号登录</button>
+          <button id="authTabRegister" type="button" class="py-2 text-sm font-bold rounded-lg text-slate-500 hover:text-slate-700 transition">注册新账号</button>
+        </div>
+
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">用户名</label>
+            <input id="loginUsername" type="text" required autocomplete="username" placeholder="请输入用户名（如 taotao）" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">密码</label>
+            <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="请输入密码" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm" />
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <label class="flex items-center gap-2 cursor-pointer text-slate-600 select-none">
+              <input id="rememberLoginCheck" type="checkbox" checked class="w-4 h-4 rounded text-blue-600 border-slate-300" />
+              <span>保存登录信息，下次自动快速登录</span>
+            </label>
+          </div>
+          <div id="loginError" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-200 transition">立即登录</button>
+        </form>
+
+        <form id="registerForm" class="hidden space-y-3.5">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">用户名（登录用）</label>
+              <input id="regUsername" type="text" required placeholder="字母/数字/中文" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">学生名字 / 昵称</label>
+              <input id="regNickname" type="text" required placeholder="如：淘淘" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">设置密码</label>
+              <input id="regPassword" type="password" required minlength="4" placeholder="至少4位" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">年级</label>
+              <select id="regGrade" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm bg-white">
+                <option value="一年级">一年级</option>
+                <option value="二年级">二年级</option>
+                <option value="三年级" selected>三年级</option>
+                <option value="四年级">四年级</option>
+                <option value="五年级">五年级</option>
+                <option value="六年级">六年级</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">选择专属头像</label>
+            <div id="avatarPicker" class="flex flex-wrap gap-2"></div>
+          </div>
+          <div id="regError" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-200 transition">创建账号并开始打卡</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="appShell" class="hidden app-container max-w-5xl 2xl:max-w-[1520px] mx-auto px-3 sm:px-5 lg:px-6 pt-3 sm:pt-5">
+    <!-- Top Header -->
+    <header class="bg-white/95 backdrop-blur rounded-3xl shadow-sm border border-slate-200/80 px-4 sm:px-5 py-3 mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div id="mascotLogo" class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-300 via-orange-400 to-rose-400 flex items-center justify-center shadow-md shrink-0 cursor-pointer select-none animate-float" title="点点淘淘小熊加油！">
+          <svg class="w-9 h-9" viewBox="0 0 64 64" fill="none">
+            <circle cx="17" cy="18" r="8" fill="#FDE68A"/>
+            <circle cx="47" cy="18" r="8" fill="#FDE68A"/>
+            <circle cx="17" cy="18" r="4.5" fill="#F59E0B"/>
+            <circle cx="47" cy="18" r="4.5" fill="#F59E0B"/>
+            <circle cx="32" cy="35" r="21" fill="#FFFBEB"/>
+            <circle cx="24" cy="32" r="2.8" fill="#1E293B"/>
+            <circle cx="40" cy="32" r="2.8" fill="#1E293B"/>
+            <circle cx="25" cy="31" r="1" fill="#FFFFFF"/>
+            <circle cx="41" cy="31" r="1" fill="#FFFFFF"/>
+            <ellipse cx="18.5" cy="38" rx="3.5" ry="2" fill="#FDA4AF" opacity="0.8"/>
+            <ellipse cx="45.5" cy="38" rx="3.5" ry="2" fill="#FDA4AF" opacity="0.8"/>
+            <ellipse cx="32" cy="38" rx="5.5" ry="4" fill="#FEF3C7"/>
+            <circle cx="32" cy="36.5" r="2" fill="#92400E"/>
+            <path d="M29 40.5c1.5 1.6 4.5 1.6 6 0" stroke="#92400E" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-black bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent leading-tight">淘淘快乐打卡</h1>
+            <span id="headerGradeBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-100">三年级</span>
+            <span id="liveClockPill" class="hidden sm:inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 tabular-nums">🕒 00:00</span>
+          </div>
+          <p id="mascotGreeting" class="text-xs text-slate-500 mt-0.5">做完马上勾，完成自动变绿 · 学习运动一起加油！</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2.5 ml-auto">
+        <button id="soundToggleBtn" type="button" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-sm transition" title="打卡提示音效开关">🔊</button>
+
+        <button id="bigScreenToggleBtn" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-bold text-xs flex items-center gap-1 transition" title="适配32寸安卓大屏清晰显示">
+          <span>📺</span><span class="hidden sm:inline" id="bigScreenBtnText">大屏模式</span>
+        </button>
+
+        <button id="headerStarBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 font-extrabold text-sm transition" title="查看心愿兑换">
+          <span>⭐</span>
+          <span id="headerStars">0</span>
+        </button>
+
+        <button id="accountMenuBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition" title="用户管理与账号切换">
+          <span id="headerAvatar" class="text-base leading-none">🦁</span>
+          <span id="headerNickname" class="max-w-[76px] sm:max-w-[100px] truncate">淘淘</span>
+          <span class="text-xs text-slate-400">▾</span>
+        </button>
+      </div>
+    </header>
+
+
+
+    <!-- Primary Navigation Tabs -->
+    <nav class="bg-white/95 backdrop-blur rounded-2xl p-1.5 shadow-sm border border-slate-200/80 grid grid-cols-4 gap-1.5 mb-4">
+      <button data-tab="checkin" type="button" class="nav-tab tab-active py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition">
+        <span>✅</span><span>每日打卡</span>
+      </button>
+      <button data-tab="wishes" type="button" class="nav-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-1.5 transition">
+        <span>🎁</span><span>心愿兑换</span>
+      </button>
+      <button data-tab="templates" type="button" class="nav-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-1.5 transition">
+        <span>📋</span><span>打卡管理</span>
+      </button>
+      <button data-tab="stats" type="button" class="nav-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-1.5 transition">
+        <span>📊</span><span>统计备份</span>
+      </button>
+    </nav>
+
+    <!-- ==================== TAB 1: 每日打卡 ==================== -->
+    <section id="tab-checkin" class="space-y-4">
+      <div class="bg-white/95 backdrop-blur rounded-3xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3.5">
+          <div class="flex items-center gap-2">
+            <button id="prevDayBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-black text-base transition" title="前一天">‹</button>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 id="currentDateLabel" class="text-base sm:text-lg font-black text-slate-800">2026年12月1日</h2>
+                <span id="dayTypeBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700">周二 · 工作日计划</span>
+              </div>
+            </div>
+            <button id="nextDayBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-black text-base transition" title="后一天">›</button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input id="datePickerInput" type="date" class="text-xs sm:text-sm font-semibold px-2.5 py-1.5 rounded-xl border border-slate-200 text-slate-600 focus:border-blue-500 outline-none bg-slate-50" />
+            <button id="goTodayBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 font-extrabold text-xs sm:text-sm transition">回到今天</button>
+          </div>
+        </div>
+
+        <div id="weekStrip" class="grid grid-cols-7 gap-1.5 sm:gap-2 mb-4"></div>
+
+        <!-- Cute Animated Progress Bar -->
+        <div class="bg-gradient-to-r from-sky-50/90 via-indigo-50/60 to-emerald-50/90 rounded-2xl p-3.5 sm:p-4 border border-sky-100">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm mb-2.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-extrabold text-slate-700">🚀 今日能量条</span>
+              <span id="progressCountText" class="font-black text-emerald-600">0 / 0 项 (0%)</span>
+              <span id="fullBonusBadge" class="hidden text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 border border-amber-200 animate-bounce">🏆 已获全勤奖励 +3★</span>
+            </div>
+            <div class="text-xs text-slate-500 font-medium">
+              当日专注 <strong id="todayMinutesText" class="text-slate-700">0</strong> 分钟 · 全部完成奖 <strong class="text-amber-600">+3★</strong>
+            </div>
+          </div>
+          <div class="relative w-full h-3.5 bg-white/90 rounded-full overflow-visible border border-sky-100 shadow-inner">
+            <div id="progressBarFill" class="h-full bg-gradient-to-r from-sky-400 via-emerald-400 to-amber-400 rounded-full transition-all duration-500 relative" style="width: 0%">
+              <span id="progressRocket" class="absolute -right-2.5 -top-2.5 text-base select-none transition-all">🌟</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Bar + Sports Recommendations + Add Task + Classic/Compact Toggle -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="subjectFilters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+        <div class="flex items-center gap-2 ml-auto flex-wrap">
+          <button id="openSportsLibBtn" type="button" class="px-3 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">🏃 运动推荐</button>
+          <button id="addDailyTaskBtn" type="button" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">+ 新建打卡任务</button>
+          <div class="inline-flex bg-white border border-slate-200 rounded-full p-0.5 shadow-sm">
+            <button id="viewCompactBtn" type="button" class="px-3 py-1 rounded-full text-xs font-bold text-slate-500 transition">简洁</button>
+            <button id="viewClassicBtn" type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-blue-600 text-white transition">经典</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Task List Container -->
+      <div id="taskListContainer" class="task-grid grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-3.5"></div>
+    </section>
+
+    <!-- ==================== TAB 2: 心愿兑换 ==================== -->
+    <section id="tab-wishes" class="hidden space-y-4">
+      <div class="wish-banner rounded-3xl p-5 sm:p-6 text-white shadow-md relative overflow-hidden">
+        <svg class="absolute -right-6 -top-6 w-36 h-36 text-white/15 pointer-events-none" viewBox="0 0 100 100" fill="currentColor">
+          <path d="M50 5l13 28 31 4-23 21 6 31-27-15-27 15 6-31L6 37l31-4L50 5z"/>
+        </svg>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 relative">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black">🎁 淘淘心愿商店</h2>
+            <p class="text-orange-50 text-xs sm:text-sm mt-0.5">攒够星星就能自己兑奖，每一份坚持都算数！</p>
+          </div>
+          <button id="addWishBtn" type="button" class="px-4 py-2 rounded-xl bg-white text-orange-600 hover:bg-orange-50 font-extrabold text-xs sm:text-sm shadow-sm transition">+ 添加新心愿</button>
+        </div>
+
+        <div class="bg-white text-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm relative">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+            <div class="flex items-baseline gap-2">
+              <span class="text-sm font-bold text-slate-500">我的星星余额</span>
+              <span id="wishStarBalance" class="text-3xl sm:text-4xl font-black text-amber-500">0</span>
+              <span class="text-xl">⭐</span>
+            </div>
+            <div class="flex flex-wrap gap-3 text-xs sm:text-sm text-slate-500 font-semibold">
+              <span>本周：<strong id="weekEarnedStars" class="text-blue-600">+0★</strong></span>
+              <span>本月：<strong id="monthEarnedStars" class="text-emerald-600">+0★</strong></span>
+              <span>已消费：<strong id="spentStarsTotal" class="text-rose-500">0★</strong></span>
+            </div>
+          </div>
+
+          <div class="bg-blue-50/80 border border-blue-100 rounded-xl p-3.5 text-xs sm:text-sm space-y-1.5">
+            <div class="font-extrabold text-blue-800 flex items-center gap-1.5"><span>💡</span><span>今日还可获得</span></div>
+            <div class="flex justify-between text-slate-600">
+              <span id="remainTasksLabel">完成今日剩余 0 个任务</span>
+              <span id="remainTasksStars" class="font-bold text-amber-600">+0 ★</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+              <span>完成所有任务（全勤奖励）</span>
+              <span id="remainBonusStars" class="font-bold text-amber-600">+3 ★</span>
+            </div>
+            <div class="flex justify-between pt-1.5 border-t border-blue-100 font-extrabold text-blue-700">
+              <span>今天最多还能获得</span>
+              <span id="todayMaxRemainStars">0 ★</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wish List Controls -->
+      <div class="bg-white/95 backdrop-blur rounded-3xl shadow-sm border border-slate-200/80 p-4 sm:p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-1.5 h-5 bg-purple-600 rounded-full"></span>
+            <h3 class="text-base font-black text-slate-800">我的愿望清单</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="wishSortSelect" class="text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 outline-none">
+              <option value="default">默认排序</option>
+              <option value="asc">星星从低到高</option>
+              <option value="desc">星星从高到低</option>
+            </select>
+            <button id="restoreDefaultWishesBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-600 transition">恢复默认心愿</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="w-1.5 h-4 bg-emerald-500 rounded-full"></span>
+            <h4 class="text-sm font-extrabold text-slate-700">单次愿望</h4>
+            <span id="onceWishCount" class="text-xs text-slate-400">0个</span>
+            <span class="text-[11px] text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full font-semibold">已兑换满 3 天自动隐藏，仅在下方「历史兑换」查看</span>
+          </div>
+          <div id="onceWishGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+
+        <div>
+          <div class="flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-4 bg-blue-500 rounded-full"></span>
+            <h4 class="text-sm font-extrabold text-slate-700">可重复愿望</h4>
+            <span id="repeatWishCount" class="text-xs text-slate-400">0个</span>
+          </div>
+          <div id="repeatWishGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+
+        <!-- Historical Redemptions -->
+        <div class="pt-4 border-t border-slate-100">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-4 bg-amber-500 rounded-full"></span>
+              <h4 class="text-sm font-extrabold text-slate-700">📜 历史兑换记录</h4>
+              <span id="redeemHistoryCount" class="text-xs text-slate-400">0条</span>
+            </div>
+            <input id="historySearchInput" type="text" placeholder="搜索历史兑换心愿..." class="text-xs px-3 py-1.5 rounded-lg border border-slate-200 focus:border-amber-400 outline-none w-44 sm:w-56" />
+          </div>
+          <div id="redeemHistoryList" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 日常打卡管理（长期 & 短期 增删改查） ==================== -->
+    <section id="tab-templates" class="hidden space-y-4">
+      <div class="bg-white/95 backdrop-blur rounded-3xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-slate-800">📋 日常打卡管理（长期 & 短期 增删改查）</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">支持按关键词与科目查询，灵活新增、修改、删除长期每日工作、周课表与指定日期的短期任务</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="mgrSportsLibBtn" type="button" class="px-3 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 font-extrabold text-xs transition">🏃 推荐运动项目</button>
+            <button id="syncTemplateTodayBtn" type="button" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-extrabold text-xs transition">同步长期任务到今天</button>
+            <button id="resetTemplateBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-bold text-xs transition">恢复默认课表</button>
+          </div>
+        </div>
+
+        <!-- Scope Tabs (Long-term 4 groups + Short-term specific date) -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 bg-slate-100 p-1 rounded-2xl gap-1 mb-4">
+          <button data-tpl="everyday" type="button" class="tpl-tab py-2 text-xs sm:text-sm font-extrabold rounded-xl bg-white text-blue-600 shadow-sm transition">🌈 长期·每天</button>
+          <button data-tpl="weekday" type="button" class="tpl-tab py-2 text-xs sm:text-sm font-extrabold rounded-xl text-slate-500 hover:text-slate-700 transition">📚 长期·工作日</button>
+          <button data-tpl="saturday" type="button" class="tpl-tab py-2 text-xs sm:text-sm font-extrabold rounded-xl text-slate-500 hover:text-slate-700 transition">🧩 长期·周六</button>
+          <button data-tpl="sunday" type="button" class="tpl-tab py-2 text-xs sm:text-sm font-extrabold rounded-xl text-slate-500 hover:text-slate-700 transition">☀️ 长期·周日</button>
+          <button data-tpl="shortTerm" type="button" class="tpl-tab py-2 text-xs sm:text-sm font-extrabold rounded-xl text-slate-500 hover:text-slate-700 transition">📌 短期·按日期</button>
+        </div>
+
+        <!-- Search & Filter Bar (查) -->
+        <div class="flex flex-wrap items-center gap-2 mb-4 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+          <input id="mgrSearchInput" type="text" placeholder="🔍 搜索任务名称、分组或说明..." class="flex-1 min-w-[160px] px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-blue-500 outline-none text-xs sm:text-sm" />
+          <select id="mgrCategoryFilter" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-700 outline-none">
+            <option value="全部">全部科目</option>
+            <option value="运动">⚽ 运动</option>
+            <option value="好习惯">🌱 好习惯</option>
+            <option value="语文">📖 语文</option>
+            <option value="数学">🔢 数学</option>
+            <option value="英语">🔤 英语</option>
+            <option value="陈老师">👩‍🏫 陈老师</option>
+            <option value="拓展">🌟 拓展</option>
+          </select>
+          <div id="mgrShortDateWrap" class="hidden flex items-center gap-1.5">
+            <span class="text-xs font-bold text-slate-500">查看日期：</span>
+            <input id="mgrShortDateInput" type="date" class="px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-700 outline-none" />
+          </div>
+          <button id="addTemplateTaskBtn" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">+ 新增任务</button>
+        </div>
+
+        <div class="flex items-center justify-between mb-3">
+          <span id="templateSummaryText" class="text-xs sm:text-sm font-semibold text-slate-500">共 0 项任务</span>
+        </div>
+
+        <div id="templateTaskList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 统计与数据备份 ==================== -->
+    <section id="tab-stats" class="hidden space-y-4">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white/95 rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <div class="text-xs text-slate-500 font-semibold">🔥 连续打卡</div>
+          <div class="text-2xl sm:text-3xl font-black text-blue-600 mt-1"><span id="statStreak">0</span> <span class="text-xs font-bold text-slate-400">天</span></div>
+        </div>
+        <div class="bg-white/95 rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <div class="text-xs text-slate-500 font-semibold">✅ 累计完成任务</div>
+          <div class="text-2xl sm:text-3xl font-black text-emerald-600 mt-1"><span id="statTotalDone">0</span> <span class="text-xs font-bold text-slate-400">项</span></div>
+        </div>
+        <div class="bg-white/95 rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <div class="text-xs text-slate-500 font-semibold">⏱ 累计专注时长</div>
+          <div class="text-2xl sm:text-3xl font-black text-purple-600 mt-1"><span id="statTotalMinutes">0</span> <span class="text-xs font-bold text-slate-400">分钟</span></div>
+        </div>
+        <div class="bg-white/95 rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <div class="text-xs text-slate-500 font-semibold">⭐ 累计获得星星</div>
+          <div class="text-2xl sm:text-3xl font-black text-amber-500 mt-1"><span id="statTotalStars">0</span> <span class="text-xs font-bold text-slate-400">★</span></div>
+        </div>
+      </div>
+
+      <div class="bg-white/95 rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-black text-slate-800">📅 月度打卡日历</h3>
+          <div class="flex items-center gap-2">
+            <button id="calPrevMonthBtn" type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-600">‹</button>
+            <span id="calMonthLabel" class="text-sm font-extrabold text-slate-700 min-w-[96px] text-center">2026年12月</span>
+            <button id="calNextMonthBtn" type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-600">›</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-7 gap-1.5 text-center text-xs font-bold text-slate-400 mb-2">
+          <div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div>
+        </div>
+        <div id="monthCalendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+        <div class="flex flex-wrap items-center gap-4 mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span>全勤完成</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-300 inline-block"></span>部分完成</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-200 inline-block"></span>未打卡（点击任意日期可跳转补卡）</span>
+        </div>
+      </div>
+
+      <div class="bg-white/95 rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+        <h3 class="text-base font-black text-slate-800 mb-1">💾 账号数据备份与多设备迁移</h3>
+        <p class="text-xs sm:text-sm text-slate-500 mb-4">每个账号的打卡数据独立保存在本地浏览器中。在 iPhone、iPad 与 32 寸安卓大屏之间同步数据时，可一键导出/导入 JSON 备份。</p>
+        <div class="flex flex-wrap gap-2.5">
+          <button id="exportJsonBtn" type="button" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">⬇️ 导出当前账号备份 (.json)</button>
+          <label class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-extrabold cursor-pointer transition inline-flex items-center gap-1.5">
+            <span>⬆️ 导入账号备份</span>
+            <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== RECOMMENDED SPORTS MODAL ==================== -->
+  <div id="sportsLibModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-pop">
+      <div class="bg-gradient-to-r from-orange-500 to-amber-500 px-5 py-4 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-black">🏃 小学生每日运动打卡推荐库</h3>
+          <p class="text-xs text-orange-50 mt-0.5">参考《国家学生体质健康标准》小学必测与居家助长高运动推荐，一键加入打卡</p>
+        </div>
+        <button id="closeSportsLibBtn" type="button" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div id="sportsLibGrid" class="p-4 sm:p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- ==================== FOCUS TIMER MODAL ==================== -->
+  <div id="timerModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center animate-pop">
+      <div class="flex items-center justify-between mb-3">
+        <span id="timerCategoryBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-100 text-blue-700">语文</span>
+        <button id="closeTimerModalBtn" type="button" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+      </div>
+      <h3 id="timerTaskTitle" class="text-lg font-black text-slate-800 mb-1">任务名称</h3>
+      <p id="timerTaskSub" class="text-xs text-slate-500 mb-5">保持专注，完成后自动点亮绿色！</p>
+
+      <div class="w-44 h-44 mx-auto rounded-full border-8 border-emerald-100 bg-emerald-50/40 flex flex-col items-center justify-center mb-5 relative">
+        <div id="timerDisplay" class="text-4xl font-black tracking-tight text-slate-800 tabular-nums">00:00</div>
+        <div id="timerTargetLabel" class="text-xs text-slate-400 mt-1">建议 15 分钟</div>
+      </div>
+
+      <div class="flex items-center justify-center gap-3 mb-4">
+        <button id="timerToggleBtn" type="button" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition">暂停</button>
+        <button id="timerFinishBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-sm transition">✓ 完成并打卡</button>
+      </div>
+      <p class="text-[11px] text-slate-400">完成打卡将自动记录开始与结束时间及累计专注分钟数</p>
+    </div>
+  </div>
+
+  <!-- ==================== ADD/EDIT TASK MODAL ==================== -->
+  <div id="taskModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="taskModalTitle" class="text-lg font-black text-slate-800">新建打卡任务</h3>
+        <button id="closeTaskModalBtn" type="button" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+      </div>
+      <form id="taskForm" class="space-y-3.5">
+        <input id="taskFormMode" type="hidden" value="create" />
+        <input id="taskFormEditId" type="hidden" value="" />
+        <input id="taskFormDateKey" type="hidden" value="" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">任务名称</label>
+          <input id="taskTitleInput" type="text" required placeholder="例如：1分钟跳绳3组 / 背诵古诗" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm" />
+        </div>
+        <div id="taskScopeRow">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">任务类型（长期 / 短期）</label>
+          <select id="taskScopeInput" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm bg-white font-semibold text-slate-700">
+            <option value="everyday">🌈 长期·每天任务（周一至周日自动生成）</option>
+            <option value="shortTerm">📌 短期·仅限指定日期</option>
+            <option value="weekday">📚 长期·工作日任务（周一至周五）</option>
+            <option value="saturday">🧩 长期·周六任务</option>
+            <option value="sunday">☀️ 长期·周日任务</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">科目 / 分类</label>
+            <select id="taskCategoryInput" class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none text-sm bg-white">
+              <option value="运动">⚽ 运动锻炼</option>
+              <option value="好习惯">🌱 每日好习惯</option>
+              <option value="语文">📖 语文</option>
+              <option value="数学">🔢 数学</option>
+              <option value="英语">🔤 英语</option>
+              <option value="陈老师">👩‍🏫 陈老师作业</option>
+              <option value="拓展">🌟 阅读/其他</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">所属分组标签</label>
+            <input id="taskGroupInput" type="text" placeholder="如：每日运动 / 校内作业" class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">预计时长（分钟）</label>
+            <input id="taskDurationInput" type="number" min="1" max="180" value="15" class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">奖励星星（★）</label>
+            <input id="taskStarsInput" type="number" min="1" max="10" value="1" class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">任务说明（选填）</label>
+          <input id="taskDescInput" type="text" placeholder="如：动作规范，认真完成" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 outline-none text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="cancelTaskModalBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-bold">取消</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm">保存任务</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== ADD/EDIT WISH MODAL ==================== -->
+  <div id="wishModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="wishModalTitle" class="text-lg font-black text-slate-800">添加新心愿</h3>
+        <button id="closeWishModalBtn" type="button" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+      </div>
+      <form id="wishForm" class="space-y-3.5">
+        <input id="wishEditId" type="hidden" value="" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">心愿名称</label>
+          <input id="wishTitleInput" type="text" required placeholder="如：去游乐园 / 买一本漫画书" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-orange-500 outline-none text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">所需星星（★）</label>
+            <input id="wishCostInput" type="number" min="1" max="999" value="10" required class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">兑换类型</label>
+            <select id="wishTypeInput" class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none text-sm bg-white">
+              <option value="once">单次愿望（兑换3天后自动归档历史）</option>
+              <option value="repeat">可重复愿望（永久）</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">分类标签</label>
+            <input id="wishTagInput" type="text" value="奖励" placeholder="活动 / 玩具 / 美食" class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">图标 Emoji</label>
+            <select id="wishIconInput" class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none text-sm bg-white">
+              <option value="🎁">🎁 礼物</option>
+              <option value="🎡">🎡 游乐/公园</option>
+              <option value="👑">👑 菜单/特权</option>
+              <option value="🎬">🎬 动画/电影</option>
+              <option value="🍦">🍦 零食/甜品</option>
+              <option value="📚">📚 课外书</option>
+              <option value="🎮">🎮 游戏时间</option>
+              <option value="⚽">⚽ 运动装备</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="cancelWishModalBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-bold">取消</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold shadow-sm">保存心愿</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== USER MANAGEMENT & ACCOUNT MODAL ==================== -->
+  <div id="accountModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl animate-pop max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-black text-slate-800">👤 用户管理与账号中心</h3>
+        <button id="closeAccountModalBtn" type="button" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+      </div>
+
+      <!-- Modal Sub-Tabs -->
+      <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl mb-4">
+        <button id="userTabProfile" type="button" class="py-2 text-xs sm:text-sm font-extrabold rounded-lg bg-white text-blue-600 shadow-sm transition">✏️ 修改用户资料</button>
+        <button id="userTabList" type="button" class="py-2 text-xs sm:text-sm font-extrabold rounded-lg text-slate-500 hover:text-slate-700 transition">👥 全部用户管理</button>
+      </div>
+
+      <!-- Sub-panel 1: Edit User Profile (Name, Grade, Avatar, Password) -->
+      <form id="editUserForm" class="space-y-3.5">
+        <input id="editTargetUsername" type="hidden" value="" />
+        <div class="flex items-center gap-3 p-3 rounded-2xl bg-blue-50/70 border border-blue-100">
+          <div id="editPreviewAvatar" class="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-2xl">🦁</div>
+          <div>
+            <div class="text-xs text-slate-500">正在编辑账号</div>
+            <div id="editUsernameLabel" class="font-extrabold text-slate-800 text-sm">@taotao</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">学生名字 / 昵称</label>
+            <input id="editNicknameInput" type="text" required placeholder="输入新名字" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">所在年级</label>
+            <select id="editGradeInput" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm bg-white">
+              <option value="一年级">一年级</option>
+              <option value="二年级">二年级</option>
+              <option value="三年级">三年级</option>
+              <option value="四年级">四年级</option>
+              <option value="五年级">五年级</option>
+              <option value="六年级">六年级</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">更换头像</label>
+          <div id="editAvatarPicker" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">修改登录密码（选填，留空则不修改）</label>
+          <input id="editNewPasswordInput" type="password" minlength="4" placeholder="输入新密码（至少4位）" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm" />
+        </div>
+        <div id="editDefaultAccountTip" class="hidden text-xs text-indigo-700 bg-indigo-50 border border-indigo-200/80 rounded-xl px-3 py-2 leading-relaxed">
+          👋 当前为默认账号（<strong>taotao</strong>，初始密码 <strong>123456</strong>），可在此直接修改名字、年级与密码，或切换到上方「全部用户管理」注册专属账号。
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-sm transition">保存用户资料修改</button>
+      </form>
+
+      <!-- Sub-panel 2: All Users Management -->
+      <div id="allUsersPanel" class="hidden space-y-3">
+        <div id="acctModalAllUsersList" class="space-y-2 max-h-56 overflow-y-auto pr-0.5"></div>
+        <div class="pt-2 border-t border-slate-100 space-y-2">
+          <button id="acctSwitchToAuthBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold transition">+ 注册新用户 / 密码登录</button>
+          <button id="acctLogoutBtn" type="button" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-sm font-bold transition">退出当前登录</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRM MODAL ==================== -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center animate-pop">
+      <div id="confirmIcon" class="text-4xl mb-2">🎉</div>
+      <h3 id="confirmTitle" class="text-lg font-black text-slate-800 mb-1">确认操作</h3>
+      <p id="confirmMessage" class="text-xs sm:text-sm text-slate-500 mb-5"></p>
+      <div class="flex justify-center gap-2.5">
+        <button id="confirmCancelBtn" type="button" class="px-5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-bold">取消</button>
+        <button id="confirmOkBtn" type="button" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold shadow-sm">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ===================== STORAGE HELPERS (Sandbox Safe) =====================
+      const memoryStore = {};
+      function safeGet(key, fallback = null) {
+        try {
+          const val = window.localStorage.getItem(key);
+          return val !== null ? JSON.parse(val) : fallback;
+        } catch (e) {
+          return key in memoryStore ? memoryStore[key] : fallback;
+        }
+      }
+      function safeSet(key, value) {
+        try {
+          window.localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          memoryStore[key] = value;
+        }
+      }
+
+      function hashPassword(username, password) {
+        const str = 'ttdk_salt_v3::' + username.trim().toLowerCase() + '::' + password;
+        let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+        for (let i = 0; i < str.length; i++) {
+          const ch = str.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 2654435761);
+          h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+      }
+
+      // ===================== SOUND & CUTE VISUAL EFFECTS =====================
+      let audioCtx = null;
+      function playChime(type = 'done') {
+        if (!state.soundEnabled) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const notes = type === 'bonus' ? [523.25, 659.25, 783.99, 1046.5] : [587.33, 880];
+          notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.08);
+            gain.gain.setValueAtTime(0.001, now + i * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.25);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 0.27);
+          });
+        } catch (e) {}
+      }
+
+      function spawnStarBurst(x, y, text) {
+        const el = document.createElement('div');
+        el.className = 'star-burst text-lg sm:text-xl';
+        el.textContent = text;
+        el.style.left = (x || window.innerWidth / 2) + 'px';
+        el.style.top = (y || window.innerHeight / 2) + 'px';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 920);
+      }
+
+      function cheerMascot(msg) {
+        const logo = document.getElementById('mascotLogo');
+        if (logo) {
+          logo.classList.remove('animate-cheer');
+          void logo.offsetWidth;
+          logo.classList.add('animate-cheer');
+        }
+        if (msg) {
+          const greet = document.getElementById('mascotGreeting');
+          if (greet) greet.textContent = msg;
+        }
+      }
+
+      // ===================== RECOMMENDED ELEMENTARY SCHOOL EXERCISES =====================
+      const RECOMMENDED_SPORTS = [
+        {
+          id: 'sp_rope',
+          title: '1分钟跳绳（分组3组）',
+          gradeTag: '1–6年级体测必测 · 加分项',
+          benefit: '心肺耐力 + 助长高',
+          duration: 10,
+          stars: 1,
+          icon: '🪢',
+          desc: '手腕发力摇绳、前脚掌轻盈起跳，每天分组跳3组×1分钟，保护膝盖又提分。'
+        },
+        {
+          id: 'sp_stretch',
+          title: '坐位体前屈与全身拉伸',
+          gradeTag: '1–6年级体测必测',
+          benefit: '柔韧协调 + 防拉伤',
+          duration: 8,
+          stars: 1,
+          icon: '🤸',
+          desc: '双腿伸直缓慢前伸拉伸，保持15–20秒重复4次，睡前或作业间隙皆可练习。'
+        },
+        {
+          id: 'sp_situp',
+          title: '1分钟仰卧起坐（2组）',
+          gradeTag: '3–6年级体测必测',
+          benefit: '核心腹肌力量',
+          duration: 8,
+          stars: 1,
+          icon: '💪',
+          desc: '屈膝90度、双肘触膝、躺下肩胛触垫，每天练2组（每组20–35个）。'
+        },
+        {
+          id: 'sp_jump',
+          title: '纵跳摸高训练（30次）',
+          gradeTag: '1–6年级居家推荐',
+          benefit: '刺激骨骼 · 趣味长高',
+          duration: 6,
+          stars: 1,
+          icon: '🏀',
+          desc: '原地双脚/单脚跳起伸手触摸高处目标贴纸，每次30下，趣味强不易枯燥。'
+        },
+        {
+          id: 'sp_jack',
+          title: '开合跳 + 原地高抬腿',
+          gradeTag: '1–6年级室内有氧',
+          benefit: '50米跑爆发力 + 活力热身',
+          duration: 10,
+          stars: 1,
+          icon: '⚡',
+          desc: '开合跳30秒休15秒做3组 + 原地高抬腿2组，在家无器械也能高效锻炼。'
+        },
+        {
+          id: 'sp_outdoor',
+          title: '户外慢跑 / 拍球30分钟',
+          gradeTag: '5–6年级耐力基础 · 全年级护眼',
+          benefit: '耐力提升 + 预防近视',
+          duration: 30,
+          stars: 2,
+          icon: '🏃',
+          desc: '户外慢跑、拍篮球或打羽毛球，既为50米×8往返跑打基础，又能远眺护眼。'
+        }
+      ];
+
+      // ===================== DEFAULT SCHEDULE TEMPLATES =====================
+      function createDefaultTemplates() {
+        return {
+          everyday: [
+            { id: 'ev_sp1', title: '1分钟跳绳（分组3组）', group: '每日运动', category: '运动', duration: 10, stars: 1, desc: '国家体测必测加分项：手腕发力、前脚掌起跳，分组跳不伤膝盖' },
+            { id: 'ev_sp2', title: '坐位体前屈与全身拉伸', group: '每日运动', category: '运动', duration: 8, stars: 1, desc: '双腿伸直缓慢前伸拉伸，提升柔韧性与协调性' },
+            { id: 'ev_1', title: '每天坚持阅读20分钟', group: '每日长期', category: '好习惯', duration: 20, stars: 1, desc: '每天静心阅读课外书或绘本20分钟' },
+            { id: 'ev_2', title: '整理书包与书桌', group: '每日长期', category: '好习惯', duration: 5, stars: 1, desc: '睡前把明天课本和文具收拾整齐' }
+          ],
+          weekday: [
+            { id: 'wd_1', title: '语文作业', group: '校内作业', category: '语文', duration: 20, stars: 1, desc: '按时完成学校布置的语文作业' },
+            { id: 'wd_2', title: '预习', group: '校内作业', category: '语文', duration: 15, stars: 1, desc: '通读新课文，圈画生字词' },
+            { id: 'wd_3', title: '复习默写', group: '校内作业', category: '语文', duration: 15, stars: 1, desc: '复习当天所学字词并默写巩固' },
+            { id: 'wd_4', title: '背作文', group: '校内作业', category: '语文', duration: 15, stars: 1, desc: '背诵优秀范文或好词好句' },
+            { id: 'wd_5', title: '数学作业', group: '校内作业', category: '数学', duration: 20, stars: 1, desc: '认真审题完成校内数学作业' },
+            { id: 'wd_6', title: '数学练习1页', group: '校内作业', category: '数学', duration: 15, stars: 1, desc: '每天坚持巩固1页数学练习' },
+            { id: 'wd_7', title: '英语作业', group: '校内作业', category: '英语', duration: 15, stars: 1, desc: '完成校内英语课后作业' },
+            { id: 'wd_8', title: '读课文', group: '校内作业', category: '英语', duration: 15, stars: 1, desc: '大声跟读当天英语课文' },
+            { id: 'wd_9', title: '默写单词句子', group: '校内作业', category: '英语', duration: 15, stars: 1, desc: '默写本单元重点单词与句型' },
+            { id: 'wd_10', title: '录音 2个', group: '陈老师作业', category: '陈老师', duration: 10, stars: 1, desc: '完成陈老师布置的2段语音跟读录音' },
+            { id: 'wd_11', title: '默写单词6个', group: '陈老师作业', category: '陈老师', duration: 10, stars: 1, desc: '听写并订正6个核心单词' },
+            { id: 'wd_12', title: '阅读打卡记录', group: '陈老师作业', category: '陈老师', duration: 15, stars: 1, desc: '完成每日阅读并登记打卡记录' },
+            { id: 'wd_13', title: '书面作业', group: '陈老师作业', category: '陈老师', duration: 20, stars: 1, desc: '认真完成陈老师布置的书面作业' }
+          ],
+          saturday: [
+            { id: 'sat_1', title: '语文', group: '校内作业', category: '语文', duration: 30, stars: 1, desc: '完成周末校内语文作业' },
+            { id: 'sat_2', title: '数学', group: '校内作业', category: '数学', duration: 30, stars: 1, desc: '完成周末校内数学作业' },
+            { id: 'sat_3', title: '英语', group: '校内作业', category: '英语', duration: 25, stars: 1, desc: '完成周末校内英语作业' },
+            { id: 'sat_4', title: '一对一数学', group: '专项提升', category: '数学', duration: 60, stars: 2, desc: '参加一对一数学课程并整理错题' },
+            { id: 'sat_5', title: '陈老师单词默写', group: '陈老师作业', category: '陈老师', duration: 15, stars: 1, desc: '完成周六陈老师单词默写任务' },
+            { id: 'sat_6', title: '陈老师打卡', group: '陈老师作业', category: '陈老师', duration: 15, stars: 1, desc: '提交周六陈老师学习打卡' }
+          ],
+          sunday: [
+            { id: 'sun_1', title: '预习课文', group: '语文', category: '语文', duration: 20, stars: 1, desc: '预习下周语文新课文与生字' },
+            { id: 'sun_2', title: '复习两单元基础知识', group: '语文', category: '语文', duration: 30, stars: 1, desc: '系统梳理两单元字词句基础知识' },
+            { id: 'sun_3', title: '背作文', group: '语文', category: '语文', duration: 20, stars: 1, desc: '熟背重点单元作文素材' },
+            { id: 'sun_4', title: '派派老师阅读', group: '语文', category: '语文', duration: 25, stars: 1, desc: '完成派派老师阅读理解与精读打卡' },
+            { id: 'sun_5', title: '做练习卷', group: '数学', category: '数学', duration: 40, stars: 2, desc: '限时完成一套数学练习卷并自查' },
+            { id: 'sun_6', title: '练习计算', group: '数学', category: '数学', duration: 20, stars: 1, desc: '口算与竖式计算专项提速训练' },
+            { id: 'sun_7', title: 'APP 录音 课本', group: '英语', category: '英语', duration: 15, stars: 1, desc: '使用英语 APP 跟读课本并录音打卡' },
+            { id: 'sun_8', title: '读课文 两个单元', group: '英语', category: '英语', duration: 20, stars: 1, desc: '流利朗读两个单元的英语课文' },
+            { id: 'sun_9', title: '陈老师听写6单词', group: '英语', category: '陈老师', duration: 10, stars: 1, desc: '完成陈老师周日6个单词听写' },
+            { id: 'sun_10', title: '下午英语课', group: '英语', category: '英语', duration: 60, stars: 2, desc: '认真上好周日下午英语课并记笔记' }
+          ]
+        };
+      }
+
+      function createDefaultWishes() {
+        return [
+          { id: 'w_1', title: '周末去公园', cost: 30, type: 'once', tag: '活动', icon: '🎡', redeemed: false, redeemedAt: null },
+          { id: 'w_2', title: '乐高积木', cost: 20, type: 'once', tag: '玩具', icon: '🎁', redeemed: false, redeemedAt: null },
+          { id: 'w_3', title: '选晚饭菜单', cost: 8, type: 'repeat', tag: '永久', icon: '👑', redeemed: false, redeemedAt: null },
+          { id: 'w_4', title: '看一集动画片', cost: 5, type: 'repeat', tag: '永久', icon: '🎬', redeemed: false, redeemedAt: null }
+        ];
+      }
+
+      const CATEGORY_META = {
+        '运动': { color: 'bg-orange-500', soft: 'bg-orange-50 text-orange-700', icon: '⚽', label: '运动' },
+        '好习惯': { color: 'bg-pink-500', soft: 'bg-pink-50 text-pink-700', icon: '🌱', label: '好习惯' },
+        '语文': { color: 'bg-amber-500', soft: 'bg-amber-50 text-amber-700', icon: '📖', label: '语文' },
+        '数学': { color: 'bg-blue-500', soft: 'bg-blue-50 text-blue-700', icon: '🔢', label: '数学' },
+        '英语': { color: 'bg-purple-500', soft: 'bg-purple-50 text-purple-700', icon: '🔤', label: '英语' },
+        '陈老师': { color: 'bg-teal-500', soft: 'bg-teal-50 text-teal-700', icon: '👩‍🏫', label: '陈老师' },
+        '拓展': { color: 'bg-emerald-500', soft: 'bg-emerald-50 text-emerald-700', icon: '🌟', label: '拓展' }
+      };
+
+      const AVATARS = ['🦁', '🐱', '🐼', '🦊', '🐰', '🦖', '🚀', '🦄'];
+      const FULL_DAY_BONUS = 3;
+      const WISH_HIDE_DAYS = 3;
+      const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+      // ===================== DATE UTILITIES =====================
+      function formatDateKey(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+      function parseDateKey(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+      function getTodayKey() { return formatDateKey(new Date()); }
+      function getWeekdayName(d) {
+        return ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][d.getDay()];
+      }
+      function getTemplateTypeForDate(dateKey) {
+        const day = parseDateKey(dateKey).getDay();
+        if (day === 6) return 'saturday';
+        if (day === 0) return 'sunday';
+        return 'weekday';
+      }
+      function getTemplateTypeLabel(type) {
+        if (type === 'everyday') return '长期·每天任务';
+        if (type === 'saturday') return '长期·周六计划';
+        if (type === 'sunday') return '长期·周日计划';
+        if (type === 'shortTerm') return '短期·指定日期任务';
+        return '长期·工作日计划';
+      }
+      function formatTimeHHMM(date) {
+        return String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
+      }
+
+      // ===================== APP STATE =====================
+      const KEYS = {
+        ACCOUNTS: 'ttdk_accounts_v3',
+        LAST_LOGIN: 'ttdk_last_login_v3',
+        USER_DATA_PREFIX: 'ttdk_user_data_v3_',
+        PREFS: 'ttdk_ui_prefs_v3'
+      };
+
+      let state = {
+        accounts: {},
+        lastLogin: { username: null, autoLogin: true, quickList: [] },
+        currentUser: null,
+        userData: null,
+        selectedDate: getTodayKey(),
+        activeTab: 'checkin',
+        subjectFilter: '全部',
+        viewMode: 'classic',
+        activeTemplateTab: 'everyday',
+        mgrSearch: '',
+        mgrCategory: '全部',
+        mgrShortDate: getTodayKey(),
+        historySearch: '',
+        calendarMonth: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+        selectedRegAvatar: '🦁',
+        selectedEditAvatar: '🦁',
+        bigScreenMode: false,
+        soundEnabled: true,
+        timer: { intervalId: null, taskId: null, seconds: 0, paused: false, startedAt: null },
+        confirmCallback: null
+      };
+
+      // ===================== ACCOUNT & DATA PERSISTENCE =====================
+      function initPrefs() {
+        const prefs = safeGet(KEYS.PREFS, { bigScreenMode: false, soundEnabled: true });
+        state.bigScreenMode = Boolean(prefs.bigScreenMode);
+        state.soundEnabled = prefs.soundEnabled !== false;
+        applyDisplayPrefs();
+      }
+
+      function savePrefs() {
+        safeSet(KEYS.PREFS, { bigScreenMode: state.bigScreenMode, soundEnabled: state.soundEnabled });
+      }
+
+      function applyDisplayPrefs() {
+        document.documentElement.classList.toggle('big-screen-mode', state.bigScreenMode);
+        const btn = document.getElementById('bigScreenToggleBtn');
+        const txt = document.getElementById('bigScreenBtnText');
+        if (btn && txt) {
+          if (state.bigScreenMode) {
+            btn.className = 'px-2.5 sm:px-3 py-1.5 rounded-full bg-indigo-600 text-white border border-indigo-600 font-bold text-xs flex items-center gap-1 shadow-sm transition';
+            txt.textContent = '退出大屏';
+          } else {
+            btn.className = 'px-2.5 sm:px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-bold text-xs flex items-center gap-1 transition';
+            txt.textContent = '大屏模式';
+          }
+        }
+        const sBtn = document.getElementById('soundToggleBtn');
+        if (sBtn) sBtn.textContent = state.soundEnabled ? '🔊' : '🔇';
+      }
+
+      function initAccountsStore() {
+        state.accounts = safeGet(KEYS.ACCOUNTS, {});
+        state.lastLogin = safeGet(KEYS.LAST_LOGIN, { username: null, autoLogin: true, quickList: [] });
+
+        if (Object.keys(state.accounts).length === 0) {
+          const defaultUser = {
+            username: 'taotao',
+            nickname: '淘淘',
+            grade: '三年级',
+            avatar: '🦁',
+            passwordHash: hashPassword('taotao', '123456'),
+            createdAt: new Date().toISOString(),
+            lastLoginAt: new Date().toISOString()
+          };
+          state.accounts['taotao'] = defaultUser;
+          safeSet(KEYS.ACCOUNTS, state.accounts);
+
+          const defaultData = createInitialUserData();
+          defaultData.stars.balance = 18;
+          safeSet(KEYS.USER_DATA_PREFIX + 'taotao', defaultData);
+
+          state.lastLogin = { username: 'taotao', autoLogin: true, quickList: ['taotao'] };
+          safeSet(KEYS.LAST_LOGIN, state.lastLogin);
+        }
+      }
+
+      function createInitialUserData() {
+        return {
+          templates: createDefaultTemplates(),
+          days: {},
+          stars: { balance: 0, spent: 0, earnedLog: [] },
+          wishes: createDefaultWishes(),
+          redemptions: []
+        };
+      }
+
+      function loadUserData(username) {
+        let data = safeGet(KEYS.USER_DATA_PREFIX + username, null);
+        if (!data) {
+          data = createInitialUserData();
+          safeSet(KEYS.USER_DATA_PREFIX + username, data);
+        }
+        if (!data.templates.everyday) {
+          data.templates.everyday = createDefaultTemplates().everyday;
+        }
+        return data;
+      }
+
+      function saveUserData() {
+        if (!state.currentUser || !state.userData) return;
+        safeSet(KEYS.USER_DATA_PREFIX + state.currentUser, state.userData);
+      }
+
+      function buildDayTaskFromTemplate(dateKey, t, tagPrefix, idx) {
+        return {
+          id: `${dateKey}_${tagPrefix}_${t.id}_${idx}`,
+          title: t.title,
+          group: t.group || '',
+          category: t.category || '语文',
+          duration: Number(t.duration) || 15,
+          stars: Number(t.stars) || 1,
+          desc: t.desc || '',
+          recurring: tagPrefix === 'ev' ? '长期·每天' : '',
+          isShortTerm: false,
+          done: false,
+          completedAt: null,
+          timeRange: null,
+          actualMinutes: 0,
+          sessions: 0
+        };
+      }
+
+      function ensureDayRecord(dateKey) {
+        if (!state.userData.days[dateKey]) {
+          const tplType = getTemplateTypeForDate(dateKey);
+          const everydayTasks = state.userData.templates.everyday || [];
+          const dayTplTasks = state.userData.templates[tplType] || [];
+          const combined = [
+            ...everydayTasks.map((t, idx) => buildDayTaskFromTemplate(dateKey, t, 'ev', idx)),
+            ...dayTplTasks.map((t, idx) => buildDayTaskFromTemplate(dateKey, t, 'dy', idx))
+          ];
+          state.userData.days[dateKey] = {
+            templateType: tplType,
+            fullBonusAwarded: false,
+            tasks: combined
+          };
+          saveUserData();
+        }
+        return state.userData.days[dateKey];
+      }
+
+      function loginAs(username, remember = true) {
+        const acct = state.accounts[username];
+        if (!acct) return false;
+        acct.lastLoginAt = new Date().toISOString();
+        safeSet(KEYS.ACCOUNTS, state.accounts);
+
+        state.currentUser = username;
+        state.userData = loadUserData(username);
+        state.selectedDate = getTodayKey();
+        state.mgrShortDate = getTodayKey();
+        state.subjectFilter = '全部';
+
+        const qList = Array.isArray(state.lastLogin.quickList) ? state.lastLogin.quickList.filter(u => u !== username && state.accounts[u]) : [];
+        if (remember) {
+          qList.unshift(username);
+          state.lastLogin = { username, autoLogin: true, quickList: qList.slice(0, 6) };
+        } else {
+          state.lastLogin = { username, autoLogin: false, quickList: qList.slice(0, 6) };
+        }
+        safeSet(KEYS.LAST_LOGIN, state.lastLogin);
+
+        document.getElementById('authScreen').classList.add('hidden');
+        document.getElementById('appShell').classList.remove('hidden');
+        renderAll();
+        cheerMascot(`欢迎回来，${acct.nickname}！今天也要学习运动齐打卡哦 🌟`);
+        showToast(`欢迎回来，${acct.nickname}！`, 'success');
+        return true;
+      }
+
+      function openAuthScreen(allowClose = false) {
+        document.getElementById('appShell').classList.add('hidden');
+        document.getElementById('authScreen').classList.remove('hidden');
+        const closeBtn = document.getElementById('closeAuthBtn');
+        if (allowClose && state.currentUser) closeBtn.classList.remove('hidden');
+        else closeBtn.classList.add('hidden');
+        renderQuickLoginList();
+        if (state.lastLogin.username && state.accounts[state.lastLogin.username]) {
+          document.getElementById('loginUsername').value = state.lastLogin.username;
+        }
+      }
+
+      // ===================== UI FEEDBACK =====================
+      function showToast(msg, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const colors = {
+          success: 'bg-emerald-600 text-white',
+          warning: 'bg-amber-500 text-white',
+          error: 'bg-rose-600 text-white',
+          info: 'bg-slate-800 text-white'
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-bold animate-pop ${colors[type] || colors.info}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.3s ease';
+          setTimeout(() => el.remove(), 300);
+        }, 2600);
+      }
+
+      function triggerConfetti() {
+        if (typeof confetti === 'function') {
+          try { confetti({ particleCount: 85, spread: 70, origin: { y: 0.65 } }); } catch (e) {}
+        }
+      }
+
+      function showConfirmModal({ icon = '✨', title, message, okText = '确认', onOk }) {
+        document.getElementById('confirmIcon').textContent = icon;
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        document.getElementById('confirmOkBtn').textContent = okText;
+        state.confirmCallback = onOk;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      }
+
+      // ===================== STAR ACCOUNTING =====================
+      function addStars(amount, reason, dateKey = state.selectedDate) {
+        state.userData.stars.balance = Math.max(0, (state.userData.stars.balance || 0) + amount);
+        if (!Array.isArray(state.userData.stars.earnedLog)) state.userData.stars.earnedLog = [];
+        state.userData.stars.earnedLog.push({ dateKey, amount, reason });
+        saveUserData();
+      }
+
+      function checkAndUpdateFullDayBonus(dateKey) {
+        const dayRec = ensureDayRecord(dateKey);
+        const total = dayRec.tasks.length;
+        const doneCount = dayRec.tasks.filter(t => t.done).length;
+        if (total > 0 && doneCount === total && !dayRec.fullBonusAwarded) {
+          dayRec.fullBonusAwarded = true;
+          addStars(FULL_DAY_BONUS, '当日全勤奖励', dateKey);
+          playChime('bonus');
+          triggerConfetti();
+          cheerMascot('太厉害啦！今天全部任务都完成啦，奖励全勤 +3★ 🏆');
+          showToast(`太棒了！${dateKey} 全部完成，获得全勤奖励 +${FULL_DAY_BONUS}★！`, 'success');
+        } else if (doneCount < total && dayRec.fullBonusAwarded) {
+          dayRec.fullBonusAwarded = false;
+          addStars(-FULL_DAY_BONUS, '撤销全勤奖励', dateKey);
+        }
+        saveUserData();
+      }
+
+      function getEarnedStarsStats() {
+        const log = state.userData.stars.earnedLog || [];
+        const today = new Date();
+        const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const dayOfWeek = (todayStart.getDay() + 6) % 7;
+        const weekStart = new Date(todayStart);
+        weekStart.setDate(todayStart.getDate() - dayOfWeek);
+        const monthPrefix = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+
+        let weekTotal = 0, monthTotal = 0, allTime = 0;
+        for (const item of log) {
+          allTime += item.amount;
+          if (item.dateKey && item.dateKey.startsWith(monthPrefix)) monthTotal += item.amount;
+          if (item.dateKey && parseDateKey(item.dateKey) >= weekStart) weekTotal += item.amount;
+        }
+        return { weekTotal: Math.max(0, weekTotal), monthTotal: Math.max(0, monthTotal), allTime: Math.max(0, allTime) };
+      }
+
+      // ===================== RENDER: AUTH, AVATARS & USER MANAGEMENT =====================
+      function renderAvatarGrid(containerId, selectedVal, dataAttr) {
+        const wrap = document.getElementById(containerId);
+        wrap.innerHTML = AVATARS.map(av => {
+          const active = av === selectedVal ? 'ring-2 ring-blue-500 bg-blue-50 scale-105' : 'bg-slate-100 hover:bg-slate-200';
+          return `<button type="button" ${dataAttr}="${av}" class="w-9 h-9 rounded-xl flex items-center justify-center text-lg transition ${active}">${av}</button>`;
+        }).join('');
+      }
+
+      function renderQuickLoginList() {
+        const section = document.getElementById('quickLoginSection');
+        const listEl = document.getElementById('quickLoginList');
+        const validQuick = (state.lastLogin.quickList || []).filter(u => state.accounts[u]);
+        if (validQuick.length === 0) {
+          section.classList.add('hidden');
+          return;
+        }
+        section.classList.remove('hidden');
+        listEl.innerHTML = validQuick.map(u => {
+          const acct = state.accounts[u];
+          const uData = loadUserData(u);
+          const stars = uData.stars ? uData.stars.balance : 0;
+          return `
+            <div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-blue-50/60 hover:border-blue-200 transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-white shadow-sm flex items-center justify-center text-lg shrink-0">${acct.avatar}</div>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-slate-800 truncate">${escapeHtml(acct.nickname)} <span class="text-xs font-normal text-slate-400">(@${escapeHtml(acct.username)})</span></div>
+                  <div class="text-[11px] text-slate-500">${escapeHtml(acct.grade)} · ⭐ ${stars} 颗星</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-quick-login="${escapeHtml(u)}" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">快速登录</button>
+                <button type="button" data-remove-quick="${escapeHtml(u)}" class="w-6 h-6 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 text-xs flex items-center justify-center" title="移出快捷列表">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function openUserModal(targetUsername = state.currentUser, initialTab = 'profile') {
+        const u = state.accounts[targetUsername] || state.accounts[state.currentUser];
+        if (!u) return;
+
+        document.getElementById('editTargetUsername').value = u.username;
+        document.getElementById('editUsernameLabel').textContent = `@${u.username}`;
+        document.getElementById('editPreviewAvatar').textContent = u.avatar;
+        document.getElementById('editNicknameInput').value = u.nickname;
+        document.getElementById('editGradeInput').value = u.grade;
+        document.getElementById('editNewPasswordInput').value = '';
+        const defaultTip = document.getElementById('editDefaultAccountTip');
+        if (defaultTip) defaultTip.classList.toggle('hidden', u.username !== 'taotao');
+        state.selectedEditAvatar = u.avatar;
+        renderAvatarGrid('editAvatarPicker', state.selectedEditAvatar, 'data-edit-avatar');
+        renderAllUsersList();
+
+        switchUserModalTab(initialTab);
+        document.getElementById('accountModal').classList.remove('hidden');
+      }
+
+      function switchUserModalTab(tab) {
+        const isProfile = tab === 'profile';
+        document.getElementById('editUserForm').classList.toggle('hidden', !isProfile);
+        document.getElementById('allUsersPanel').classList.toggle('hidden', isProfile);
+        document.getElementById('userTabProfile').className = isProfile
+          ? 'py-2 text-xs sm:text-sm font-extrabold rounded-lg bg-white text-blue-600 shadow-sm transition'
+          : 'py-2 text-xs sm:text-sm font-extrabold rounded-lg text-slate-500 hover:text-slate-700 transition';
+        document.getElementById('userTabList').className = !isProfile
+          ? 'py-2 text-xs sm:text-sm font-extrabold rounded-lg bg-white text-blue-600 shadow-sm transition'
+          : 'py-2 text-xs sm:text-sm font-extrabold rounded-lg text-slate-500 hover:text-slate-700 transition';
+      }
+
+      function renderAllUsersList() {
+        const listEl = document.getElementById('acctModalAllUsersList');
+        const all = Object.values(state.accounts);
+        listEl.innerHTML = all.map(a => {
+          const isCurrent = a.username === state.currentUser;
+          const uData = loadUserData(a.username);
+          const stars = uData.stars ? uData.stars.balance : 0;
+          return `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl border ${isCurrent ? 'border-blue-300 bg-blue-50/60' : 'border-slate-200 bg-slate-50/50'}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center text-xl shrink-0">${a.avatar}</div>
+                <div class="min-w-0">
+                  <div class="text-sm font-extrabold text-slate-800 truncate flex items-center gap-1.5">
+                    <span>${escapeHtml(a.nickname)}</span>
+                    ${isCurrent ? '<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-blue-600 text-white">当前</span>' : ''}
+                  </div>
+                  <div class="text-[11px] text-slate-500">@${escapeHtml(a.username)} · ${escapeHtml(a.grade)} · ⭐${stars}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-user-edit="${escapeHtml(a.username)}" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-600">改资料</button>
+                ${!isCurrent ? `
+                  <button type="button" data-user-switch="${escapeHtml(a.username)}" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">切换</button>
+                  <button type="button" data-user-delete="${escapeHtml(a.username)}" class="px-2 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-rose-50 hover:text-rose-600 text-xs font-bold text-slate-400" title="删除账号">🗑️</button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderHeader() {
+        const acct = state.accounts[state.currentUser];
+        if (!acct) return;
+        document.getElementById('headerAvatar').textContent = acct.avatar;
+        document.getElementById('headerNickname').textContent = acct.nickname;
+        document.getElementById('headerGradeBadge').textContent = acct.grade;
+        document.getElementById('headerStars').textContent = state.userData.stars.balance || 0;
+
+
+      }
+
+      // ===================== RENDER: SPORTS RECOMMENDATIONS MODAL =====================
+      function renderSportsLibModal() {
+        document.getElementById('sportsLibGrid').innerHTML = RECOMMENDED_SPORTS.map(sp => `
+          <div class="rounded-2xl border border-orange-100 bg-orange-50/40 p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="text-2xl">${sp.icon}</span>
+                  <h4 class="text-sm sm:text-base font-black text-slate-800">${escapeHtml(sp.title)}</h4>
+                </div>
+                <span class="text-xs font-extrabold text-amber-600 bg-amber-100 px-2 py-0.5 rounded-full shrink-0">+${sp.stars}★</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 mb-2">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-white border border-orange-200 text-orange-700">${escapeHtml(sp.gradeTag)}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">${escapeHtml(sp.benefit)}</span>
+                <span class="text-[11px] font-semibold text-slate-500">⏱ ${sp.duration}分钟</span>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(sp.desc)}</p>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <button type="button" data-add-sport-long="${sp.id}" class="flex-1 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold shadow-sm transition">+ 加入每天长期</button>
+              <button type="button" data-add-sport-today="${sp.id}" class="flex-1 py-2 rounded-xl bg-white hover:bg-orange-50 border border-orange-200 text-orange-700 text-xs font-extrabold transition">+ 仅今日打卡</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // ===================== RENDER: DAILY CHECK-IN =====================
+      function renderWeekStrip() {
+        const selected = parseDateKey(state.selectedDate);
+        const dayOffset = (selected.getDay() + 6) % 7;
+        const monday = new Date(selected);
+        monday.setDate(selected.getDate() - dayOffset);
+        const todayKey = getTodayKey();
+        const labels = ['一', '二', '三', '四', '五', '六', '日'];
+
+        const html = [];
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(monday);
+          d.setDate(monday.getDate() + i);
+          const key = formatDateKey(d);
+          const isSelected = key === state.selectedDate;
+          const isToday = key === todayKey;
+          const dayRec = state.userData.days[key];
+          let dot = '<span class="w-1.5 h-1.5 rounded-full bg-transparent"></span>';
+          if (dayRec && dayRec.tasks.length > 0) {
+            const done = dayRec.tasks.filter(t => t.done).length;
+            if (done === dayRec.tasks.length) dot = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>';
+            else if (done > 0) dot = '<span class="w-2 h-2 rounded-full bg-amber-400"></span>';
+          }
+          const cls = isSelected
+            ? 'bg-gradient-to-b from-blue-500 to-blue-600 text-white shadow-md shadow-blue-200 border-blue-600 scale-[1.03]'
+            : isToday
+              ? 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100'
+              : 'bg-slate-50 text-slate-600 border-slate-100 hover:bg-slate-100';
+          html.push(`
+            <button type="button" data-pick-date="${key}" class="flex flex-col items-center justify-center py-2 sm:py-2.5 rounded-2xl border transition ${cls}">
+              <span class="text-[11px] font-bold opacity-80">${labels[i]}</span>
+              <span class="text-sm sm:text-base font-black my-0.5">${d.getDate()}</span>
+              ${dot}
+            </button>
+          `);
+        }
+        document.getElementById('weekStrip').innerHTML = html.join('');
+      }
+
+      function renderCheckinTab() {
+        const dateKey = state.selectedDate;
+        const dObj = parseDateKey(dateKey);
+        const dayRec = ensureDayRecord(dateKey);
+        const tplType = getTemplateTypeForDate(dateKey);
+
+        document.getElementById('currentDateLabel').textContent = `${dObj.getFullYear()}年${dObj.getMonth() + 1}月${dObj.getDate()}日`;
+        document.getElementById('dayTypeBadge').textContent = `${getWeekdayName(dObj)} · ${tplType === 'saturday' ? '周六计划' : tplType === 'sunday' ? '周日计划' : '工作日计划'}`;
+        document.getElementById('datePickerInput').value = dateKey;
+
+        renderWeekStrip();
+
+        const total = dayRec.tasks.length;
+        const doneCount = dayRec.tasks.filter(t => t.done).length;
+        const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+        const totalMins = dayRec.tasks.reduce((sum, t) => sum + (t.actualMinutes || 0), 0);
+
+        document.getElementById('progressCountText').textContent = `${doneCount} / ${total} 项 (${pct}%)`;
+        document.getElementById('todayMinutesText').textContent = totalMins;
+        document.getElementById('progressBarFill').style.width = `${pct}%`;
+        document.getElementById('progressRocket').textContent = pct === 100 ? '🏆' : pct >= 50 ? '🚀' : '🌟';
+
+        const bonusBadge = document.getElementById('fullBonusBadge');
+        if (dayRec.fullBonusAwarded) bonusBadge.classList.remove('hidden');
+        else bonusBadge.classList.add('hidden');
+
+        const filters = ['全部', '未完成', '已完成', '运动', '好习惯', '语文', '数学', '英语', '陈老师'];
+        document.getElementById('subjectFilters').innerHTML = filters.map(f => {
+          const active = state.subjectFilter === f
+            ? 'bg-slate-800 text-white shadow-sm'
+            : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
+          return `<button type="button" data-filter="${f}" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition ${active}">${f}</button>`;
+        }).join('');
+
+        const compactBtn = document.getElementById('viewCompactBtn');
+        const classicBtn = document.getElementById('viewClassicBtn');
+        if (state.viewMode === 'compact') {
+          compactBtn.className = 'px-3 py-1 rounded-full text-xs font-bold bg-blue-600 text-white transition';
+          classicBtn.className = 'px-3 py-1 rounded-full text-xs font-bold text-slate-500 transition';
+        } else {
+          classicBtn.className = 'px-3 py-1 rounded-full text-xs font-bold bg-blue-600 text-white transition';
+          compactBtn.className = 'px-3 py-1 rounded-full text-xs font-bold text-slate-500 transition';
+        }
+
+        const filtered = dayRec.tasks.filter(t => {
+          if (state.subjectFilter === '全部') return true;
+          if (state.subjectFilter === '未完成') return !t.done;
+          if (state.subjectFilter === '已完成') return t.done;
+          return t.category === state.subjectFilter;
+        });
+
+        const listEl = document.getElementById('taskListContainer');
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <div class="col-span-full bg-white/95 rounded-3xl border border-dashed border-slate-300 p-10 text-center text-slate-400">
+              <div class="text-4xl mb-2 animate-float">🌈</div>
+              <div class="text-sm font-bold">当前筛选下没有任务啦</div>
+            </div>
+          `;
+          return;
+        }
+
+        const defaultFreqLabel = tplType === 'weekday' ? '工作日' : tplType === 'saturday' ? '周六' : '周日';
+
+        listEl.innerHTML = filtered.map(task => {
+          const meta = CATEGORY_META[task.category] || CATEGORY_META['拓展'];
+          const doneClass = task.done ? 'task-done-card' : 'bg-white/95 border-slate-200/80';
+          const freqTag = task.isShortTerm ? '短期任务' : (task.recurring || defaultFreqLabel);
+
+          if (state.viewMode === 'compact') {
+            return `
+              <div class="card-hover rounded-2xl border overflow-hidden flex items-center justify-between gap-3 px-4 py-3 shadow-sm ${doneClass}">
+                <div class="flex items-center gap-3 min-w-0">
+                  <button type="button" data-quick-done="${task.id}" class="w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 font-bold transition ${task.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 hover:border-blue-500'}">
+                    ${task.done ? '✓' : ''}
+                  </button>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-md shrink-0 ${meta.soft}">${meta.icon} ${meta.label}</span>
+                  <div class="min-w-0">
+                    <div class="text-sm sm:text-base font-extrabold truncate ${task.done ? 'text-emerald-800 line-through' : 'text-slate-800'}">${escapeHtml(task.title)}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-xs font-extrabold text-amber-500">+${task.stars}★</span>
+                  ${!task.done
+                    ? `<button type="button" data-start-timer="${task.id}" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold">计时</button>`
+                    : `<span class="text-xs font-bold text-emerald-600">${task.timeRange || task.completedAt || '已完成'}</span>`
+                  }
+                </div>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="card-hover rounded-2xl border overflow-hidden flex items-stretch shadow-sm ${doneClass}">
+              <div class="${meta.color} w-14 sm:w-16 shrink-0 flex flex-col items-center justify-center text-white p-2">
+                <span class="text-2xl leading-none mb-1">${meta.icon}</span>
+                <span class="text-[11px] font-extrabold leading-tight text-center">${meta.label}</span>
+              </div>
+
+              <div class="flex-1 p-3.5 sm:p-4 min-w-0 flex flex-col justify-center">
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1">
+                  <h3 class="text-sm sm:text-base font-black ${task.done ? 'text-emerald-900' : 'text-slate-800'}">${escapeHtml(task.title)}</h3>
+                  ${task.done
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[11px] font-extrabold">✓ 已完成</span>`
+                    : `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 text-[11px] font-extrabold border border-amber-100">+${task.stars}★</span>`
+                  }
+                  ${task.group ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-500">${escapeHtml(task.group)}</span>` : ''}
+                </div>
+
+                ${task.done ? `
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-emerald-700 font-semibold mb-1">
+                    <span>🕒 完成：${escapeHtml(task.timeRange || task.completedAt || '刚刚')}</span>
+                    ${task.actualMinutes > 0 ? `<span>⚡ 累计：${task.actualMinutes} 分钟</span>` : ''}
+                  </div>
+                ` : ''}
+
+                <p class="text-xs text-slate-500 line-clamp-1 mb-2">${escapeHtml(task.desc || '按计划认真完成本次学习或运动任务')}</p>
+
+                <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                  <span class="px-2 py-0.5 rounded-md ${task.isShortTerm ? 'bg-indigo-50 text-indigo-600' : task.recurring ? 'bg-pink-50 text-pink-600' : 'bg-blue-50 text-blue-600'} font-bold">${freqTag}</span>
+                  <span class="text-slate-400 font-semibold">⏱ 预计 ${task.duration} 分钟</span>
+                </div>
+              </div>
+
+              <div class="p-3 sm:p-4 flex flex-col justify-center gap-2 shrink-0">
+                ${task.done ? `
+                  <button type="button" data-quick-done="${task.id}" class="px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white border border-emerald-200 text-emerald-700 text-xs font-extrabold transition">撤销打卡</button>
+                ` : `
+                  <button type="button" data-quick-done="${task.id}" class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-xs sm:text-sm font-extrabold shadow-sm flex items-center justify-center gap-1 transition active:scale-95">
+                    <span>✓</span><span>快速完成</span>
+                  </button>
+                  <button type="button" data-start-timer="${task.id}" class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-extrabold shadow-sm flex items-center justify-center gap-1 transition active:scale-95">
+                    <span>⏱</span><span>开始计时</span>
+                  </button>
+                `}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ===================== RENDER: WISHES TAB (3-Day Auto-Hide Rule) =====================
+      function isRedeemedWishExpired(wish) {
+        if (wish.type !== 'once' || !wish.redeemed || !wish.redeemedAt) return false;
+        const elapsed = Date.now() - new Date(wish.redeemedAt).getTime();
+        return elapsed >= WISH_HIDE_DAYS * MS_PER_DAY;
+      }
+
+      function getRemainingDisplayDays(wish) {
+        if (!wish.redeemedAt) return 0;
+        const elapsedDays = (Date.now() - new Date(wish.redeemedAt).getTime()) / MS_PER_DAY;
+        return Math.max(1, Math.ceil(WISH_HIDE_DAYS - elapsedDays));
+      }
+
+      function renderWishesTab() {
+        const balance = state.userData.stars.balance || 0;
+        const spent = state.userData.stars.spent || 0;
+        const earnedStats = getEarnedStarsStats();
+
+        document.getElementById('wishStarBalance').textContent = balance;
+        document.getElementById('weekEarnedStars').textContent = `+${earnedStats.weekTotal}★`;
+        document.getElementById('monthEarnedStars').textContent = `+${earnedStats.monthTotal}★`;
+        document.getElementById('spentStarsTotal').textContent = `${spent}★`;
+
+        const todayRec = ensureDayRecord(getTodayKey());
+        const remainingTasks = todayRec.tasks.filter(t => !t.done);
+        const remainTaskStars = remainingTasks.reduce((s, t) => s + (t.stars || 1), 0);
+        const remainBonus = todayRec.fullBonusAwarded ? 0 : FULL_DAY_BONUS;
+
+        document.getElementById('remainTasksLabel').textContent = `完成今日剩余 ${remainingTasks.length} 个任务`;
+        document.getElementById('remainTasksStars').textContent = `+${remainTaskStars} ★`;
+        document.getElementById('remainBonusStars').textContent = remainBonus > 0 ? `+${remainBonus} ★` : '已领取';
+        document.getElementById('todayMaxRemainStars').textContent = `${remainTaskStars + remainBonus} ★`;
+
+        const sortMode = document.getElementById('wishSortSelect').value;
+        const wishes = [...(state.userData.wishes || [])];
+        if (sortMode === 'asc') wishes.sort((a, b) => a.cost - b.cost);
+        if (sortMode === 'desc') wishes.sort((a, b) => b.cost - a.cost);
+
+        // Hide redeemed single-use wishes after 3 days (viewable only in history!)
+        const visibleOnceWishes = wishes.filter(w => w.type === 'once' && !isRedeemedWishExpired(w));
+        const hiddenOnceCount = wishes.filter(w => w.type === 'once' && isRedeemedWishExpired(w)).length;
+        const repeatWishes = wishes.filter(w => w.type === 'repeat');
+
+        document.getElementById('onceWishCount').textContent = `${visibleOnceWishes.length}个` + (hiddenOnceCount > 0 ? `（另有${hiddenOnceCount}个满3天已归档至历史）` : '');
+        document.getElementById('repeatWishCount').textContent = `${repeatWishes.length}个`;
+
+        const renderWishCard = (w) => {
+          const canAfford = balance >= w.cost;
+          const isDoneOnce = w.type === 'once' && w.redeemed;
+          const bgTone = isDoneOnce
+            ? 'bg-emerald-50/70 border-emerald-200'
+            : w.type === 'repeat'
+              ? 'bg-emerald-50/50 border-emerald-100'
+              : 'bg-slate-50/80 border-slate-200/80';
+          const remainDays = isDoneOnce ? getRemainingDisplayDays(w) : 0;
+
+          return `
+            <div class="rounded-2xl border p-4 flex flex-col justify-between ${bgTone} card-hover">
+              <div class="text-center mb-3">
+                <div class="text-4xl mb-1.5">${w.icon || '🎁'}</div>
+                <span class="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${isDoneOnce ? 'bg-emerald-600 text-white' : w.type === 'repeat' ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'} mb-1">
+                  ${isDoneOnce ? `✓ 已兑换 · ${remainDays}天后归档历史` : (w.type === 'repeat' ? '∞ ' : '') + escapeHtml(w.tag || '心愿')}
+                </span>
+                <h4 class="text-sm sm:text-base font-black text-slate-800">${escapeHtml(w.title)}</h4>
+                <div class="text-base font-black text-amber-500 mt-1">${w.cost} ⭐</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" data-edit-wish="${w.id}" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-500 text-xs flex items-center justify-center" title="编辑">✏️</button>
+                <button type="button" data-delete-wish="${w.id}" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:bg-rose-50 hover:text-rose-500 text-slate-500 text-xs flex items-center justify-center" title="删除">🗑️</button>
+                ${isDoneOnce ? `
+                  <button type="button" disabled class="flex-1 py-2 rounded-xl bg-emerald-100 text-emerald-700 text-xs font-extrabold cursor-not-allowed">已兑换成功</button>
+                ` : canAfford ? `
+                  <button type="button" data-redeem-wish="${w.id}" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">立即兑换</button>
+                ` : `
+                  <button type="button" disabled class="flex-1 py-2 rounded-xl bg-slate-200 text-slate-500 text-xs font-bold cursor-not-allowed">还差 ${w.cost - balance} ★</button>
+                `}
+              </div>
+            </div>
+          `;
+        };
+
+        document.getElementById('onceWishGrid').innerHTML = visibleOnceWishes.length
+          ? visibleOnceWishes.map(renderWishCard).join('')
+          : '<div class="col-span-full text-center text-xs text-slate-400 py-5 border border-dashed border-slate-200 rounded-2xl">当前没有可展示的单次愿望（已兑换满 3 天的心愿请在下方「历史兑换记录」查看）</div>';
+
+        document.getElementById('repeatWishGrid').innerHTML = repeatWishes.length
+          ? repeatWishes.map(renderWishCard).join('')
+          : '<div class="col-span-full text-center text-xs text-slate-400 py-4">暂无可重复愿望</div>';
+
+        // Historical Redemptions (with keyword search)
+        const kw = state.historySearch.trim().toLowerCase();
+        const allHistory = state.userData.redemptions || [];
+        const filteredHistory = kw
+          ? allHistory.filter(h => (h.wishTitle || '').toLowerCase().includes(kw) || (h.dateStr || '').toLowerCase().includes(kw))
+          : allHistory;
+
+        document.getElementById('redeemHistoryCount').textContent = `${filteredHistory.length}条`;
+        document.getElementById('redeemHistoryList').innerHTML = filteredHistory.length
+          ? filteredHistory.map(h => `
+              <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs sm:text-sm">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-base shrink-0">${h.icon || '🎁'}</span>
+                  <span class="font-bold text-slate-700 truncate">${escapeHtml(h.wishTitle)}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-500 shrink-0">${h.wishType === 'repeat' ? '可重复' : '单次心愿'}</span>
+                  <span class="text-slate-400 text-xs shrink-0">${escapeHtml(h.dateStr)}</span>
+                </div>
+                <span class="font-extrabold text-rose-500 shrink-0">-${h.cost} ★</span>
+              </div>
+            `).join('')
+          : '<div class="text-xs text-slate-400 text-center py-4">暂无匹配的历史兑换记录</div>';
+      }
+
+      // ===================== RENDER: TASK MANAGEMENT TAB (CRUD + Search) =====================
+      function renderTemplatesTab() {
+        document.querySelectorAll('.tpl-tab').forEach(btn => {
+          const active = btn.dataset.tpl === state.activeTemplateTab;
+          btn.className = active
+            ? 'tpl-tab py-2 text-xs sm:text-sm font-extrabold rounded-xl bg-white text-blue-600 shadow-sm transition'
+            : 'tpl-tab py-2 text-xs sm:text-sm font-extrabold rounded-xl text-slate-500 hover:text-slate-700 transition';
+        });
+
+        const isShort = state.activeTemplateTab === 'shortTerm';
+        document.getElementById('mgrShortDateWrap').classList.toggle('hidden', !isShort);
+        document.getElementById('mgrShortDateInput').value = state.mgrShortDate;
+
+        const rawList = isShort
+          ? (ensureDayRecord(state.mgrShortDate).tasks || [])
+          : (state.userData.templates[state.activeTemplateTab] || []);
+
+        const kw = state.mgrSearch.trim().toLowerCase();
+        const cat = state.mgrCategory;
+
+        const filtered = rawList.filter(t => {
+          if (cat !== '全部' && t.category !== cat) return false;
+          if (!kw) return true;
+          return (t.title || '').toLowerCase().includes(kw)
+            || (t.group || '').toLowerCase().includes(kw)
+            || (t.desc || '').toLowerCase().includes(kw);
+        });
+
+        const scopeDesc = isShort
+          ? `查看 ${state.mgrShortDate} 的全部打卡任务（可随时增删改）`
+          : state.activeTemplateTab === 'everyday'
+            ? '周一至周日每天自动生成（适合每日运动与好习惯）'
+            : '对应星期自动生成的长期任务';
+
+        document.getElementById('templateSummaryText').textContent = `匹配 ${filtered.length} / ${rawList.length} 项 · ${scopeDesc}`;
+
+        document.getElementById('templateTaskList').innerHTML = filtered.length
+          ? filtered.map(t => {
+              const meta = CATEGORY_META[t.category] || CATEGORY_META['拓展'];
+              return `
+                <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border ${t.done ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200/80 bg-slate-50/60'}">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-9 h-9 rounded-xl ${meta.color} text-white flex items-center justify-center text-base shrink-0">${meta.icon}</span>
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-sm font-extrabold text-slate-800 truncate">${escapeHtml(t.title)}</span>
+                        ${t.group ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-500">${escapeHtml(t.group)}</span>` : ''}
+                        ${isShort && t.done ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500 text-white">已完成</span>' : ''}
+                      </div>
+                      <div class="text-xs text-slate-500">${meta.label} · ${t.duration}分钟 · +${t.stars}★</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" data-edit-mgr="${t.id}" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-blue-50 hover:text-blue-600 text-xs font-bold text-slate-600">编辑</button>
+                    <button type="button" data-del-mgr="${t.id}" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-rose-50 hover:text-rose-600 text-xs font-bold text-slate-500">删除</button>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : '<div class="col-span-full text-center text-xs text-slate-400 py-8 border border-dashed border-slate-200 rounded-2xl">没有找到匹配的任务，可调整搜索条件或点击「+ 新增任务」</div>';
+      }
+
+      // ===================== RENDER: STATS & CALENDAR TAB =====================
+      function renderStatsTab() {
+        const days = state.userData.days || {};
+        let totalDone = 0, totalMinutes = 0;
+        Object.values(days).forEach(rec => {
+          (rec.tasks || []).forEach(t => {
+            if (t.done) totalDone++;
+            totalMinutes += (t.actualMinutes || 0);
+          });
+        });
+
+        let streak = 0;
+        const cur = new Date();
+        for (let i = 0; i < 365; i++) {
+          const key = formatDateKey(cur);
+          const rec = days[key];
+          const hasDone = rec && rec.tasks && rec.tasks.some(t => t.done);
+          if (hasDone) streak++;
+          else if (i > 0) break;
+          cur.setDate(cur.getDate() - 1);
+        }
+
+        const earnedStats = getEarnedStarsStats();
+        document.getElementById('statStreak').textContent = streak;
+        document.getElementById('statTotalDone').textContent = totalDone;
+        document.getElementById('statTotalMinutes').textContent = totalMinutes;
+        document.getElementById('statTotalStars').textContent = earnedStats.allTime;
+
+        const y = state.calendarMonth.getFullYear();
+        const m = state.calendarMonth.getMonth();
+        document.getElementById('calMonthLabel').textContent = `${y}年${m + 1}月`;
+
+        const firstDay = new Date(y, m, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7;
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const todayKey = getTodayKey();
+
+        const cells = [];
+        for (let i = 0; i < startOffset; i++) cells.push('<div></div>');
+        for (let d = 1; d <= daysInMonth; d++) {
+          const key = formatDateKey(new Date(y, m, d));
+          const rec = days[key];
+          let tone = 'bg-slate-50 text-slate-600 border-slate-100 hover:bg-blue-50';
+          let sub = '';
+          if (rec && rec.tasks && rec.tasks.length > 0) {
+            const done = rec.tasks.filter(t => t.done).length;
+            if (done === rec.tasks.length) {
+              tone = 'bg-emerald-500 text-white border-emerald-500 shadow-sm';
+              sub = '全勤';
+            } else if (done > 0) {
+              tone = 'bg-amber-100 text-amber-800 border-amber-200';
+              sub = `${done}/${rec.tasks.length}`;
+            }
+          }
+          const todayRing = key === todayKey ? 'ring-2 ring-blue-500 ring-offset-1' : '';
+          cells.push(`
+            <button type="button" data-cal-jump="${key}" class="h-12 sm:h-14 rounded-xl border flex flex-col items-center justify-center transition ${tone} ${todayRing}">
+              <span class="text-xs sm:text-sm font-extrabold leading-none">${d}</span>
+              ${sub ? `<span class="text-[10px] font-bold mt-1 opacity-90">${sub}</span>` : ''}
+            </button>
+          `);
+        }
+        document.getElementById('monthCalendarGrid').innerHTML = cells.join('');
+      }
+
+      function renderAll() {
+        renderHeader();
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          const active = btn.dataset.tab === state.activeTab;
+          btn.className = active
+            ? 'nav-tab tab-active py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition'
+            : 'nav-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-1.5 transition';
+        });
+        ['checkin', 'wishes', 'templates', 'stats'].forEach(t => {
+          document.getElementById('tab-' + t).classList.toggle('hidden', state.activeTab !== t);
+        });
+
+        if (state.activeTab === 'checkin') renderCheckinTab();
+        if (state.activeTab === 'wishes') renderWishesTab();
+        if (state.activeTab === 'templates') renderTemplatesTab();
+        if (state.activeTab === 'stats') renderStatsTab();
+      }
+
+      // ===================== TIMER & TASK MUTATIONS =====================
+      function clearTimerInterval() {
+        if (state.timer.intervalId) {
+          clearInterval(state.timer.intervalId);
+          state.timer.intervalId = null;
+        }
+      }
+
+      function formatTimerClock(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function openTimerForTask(taskId) {
+        const dayRec = ensureDayRecord(state.selectedDate);
+        const task = dayRec.tasks.find(t => t.id === taskId);
+        if (!task) return;
+
+        clearTimerInterval();
+        state.timer = { intervalId: null, taskId, seconds: 0, paused: false, startedAt: new Date() };
+
+        const meta = CATEGORY_META[task.category] || CATEGORY_META['拓展'];
+        document.getElementById('timerCategoryBadge').textContent = `${meta.icon} ${meta.label}`;
+        document.getElementById('timerTaskTitle').textContent = task.title;
+        document.getElementById('timerTargetLabel').textContent = `建议 ${task.duration} 分钟`;
+        document.getElementById('timerDisplay').textContent = '00:00';
+        document.getElementById('timerToggleBtn').textContent = '暂停';
+        document.getElementById('timerModal').classList.remove('hidden');
+
+        state.timer.intervalId = setInterval(() => {
+          if (!state.timer.paused) {
+            state.timer.seconds++;
+            document.getElementById('timerDisplay').textContent = formatTimerClock(state.timer.seconds);
+          }
+        }, 1000);
+      }
+
+      function completeTask(taskId, opts = {}) {
+        const dayRec = ensureDayRecord(state.selectedDate);
+        const task = dayRec.tasks.find(t => t.id === taskId);
+        if (!task) return;
+
+        if (!task.done) {
+          task.done = true;
+          const now = new Date();
+          task.completedAt = formatTimeHHMM(now);
+          if (opts.startedAt) {
+            task.timeRange = `${formatTimeHHMM(opts.startedAt)} - ${formatTimeHHMM(now)}`;
+            task.actualMinutes = (task.actualMinutes || 0) + Math.max(1, Math.round((opts.seconds || 60) / 60));
+          } else {
+            task.timeRange = formatTimeHHMM(now);
+            task.actualMinutes = (task.actualMinutes || 0) + (task.duration || 15);
+          }
+          task.sessions = (task.sessions || 0) + 1;
+          addStars(task.stars || 1, `完成任务：${task.title}`, state.selectedDate);
+          playChime('done');
+          spawnStarBurst(opts.clientX, opts.clientY, `+${task.stars || 1} ⭐`);
+          cheerMascot(`真棒！完成了「${task.title}」，继续加油呀！✨`);
+          showToast(`已完成「${task.title}」，获得 +${task.stars || 1}★！`, 'success');
+          checkAndUpdateFullDayBonus(state.selectedDate);
+        } else {
+          task.done = false;
+          addStars(-(task.stars || 1), `撤销打卡：${task.title}`, state.selectedDate);
+          showToast(`已撤销「${task.title}」的打卡状态`, 'info');
+          checkAndUpdateFullDayBonus(state.selectedDate);
+        }
+        saveUserData();
+        renderAll();
+      }
+
+      function openEditTaskModal({ mode, task, dateKey = '' }) {
+        document.getElementById('taskModalTitle').textContent = mode === 'daily-edit' ? '编辑指定日期打卡任务' : '编辑长期打卡任务';
+        document.getElementById('taskFormMode').value = mode;
+        document.getElementById('taskFormEditId').value = task.id;
+        document.getElementById('taskFormDateKey').value = dateKey;
+        document.getElementById('taskScopeRow').classList.add('hidden');
+        document.getElementById('taskTitleInput').value = task.title;
+        document.getElementById('taskCategoryInput').value = task.category || '语文';
+        document.getElementById('taskGroupInput').value = task.group || '';
+        document.getElementById('taskDurationInput').value = task.duration || 15;
+        document.getElementById('taskStarsInput').value = task.stars || 1;
+        document.getElementById('taskDescInput').value = task.desc || '';
+        document.getElementById('taskModal').classList.remove('hidden');
+      }
+
+      function syncTemplatesToDate(dateKey) {
+        const tplType = getTemplateTypeForDate(dateKey);
+        const dayRec = ensureDayRecord(dateKey);
+        const existingTitles = new Set(dayRec.tasks.map(t => t.title));
+        let added = 0;
+
+        (state.userData.templates.everyday || []).forEach((t, idx) => {
+          if (!existingTitles.has(t.title)) {
+            dayRec.tasks.unshift(buildDayTaskFromTemplate(dateKey, t, 'ev', idx + Date.now()));
+            existingTitles.add(t.title);
+            added++;
+          }
+        });
+        (state.userData.templates[tplType] || []).forEach((t, idx) => {
+          if (!existingTitles.has(t.title)) {
+            dayRec.tasks.push(buildDayTaskFromTemplate(dateKey, t, 'dy', idx + Date.now()));
+            existingTitles.add(t.title);
+            added++;
+          }
+        });
+        saveUserData();
+        checkAndUpdateFullDayBonus(dateKey);
+        return added;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, s => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[s]));
+      }
+
+      function startLiveClock() {
+        const update = () => {
+          const el = document.getElementById('liveClockPill');
+          if (el) el.textContent = `🕒 ${formatTimeHHMM(new Date())}`;
+        };
+        update();
+        setInterval(update, 15000);
+      }
+
+      // ===================== EVENT BINDINGS =====================
+      function bindEvents() {
+        const cheerLines = [
+          '真棒！学习运动都坚持，小熊为你鼓掌！👏',
+          '每天跳绳拉伸一下，身体棒棒长得高！🏃',
+          '攒够星星就能去心愿商店兑大奖啦！⭐',
+          '做完马上勾，一项项变绿超有成就感！🌱'
+        ];
+        document.getElementById('mascotLogo').addEventListener('click', () => {
+          cheerMascot(cheerLines[Math.floor(Math.random() * cheerLines.length)]);
+          playChime('done');
+        });
+
+        document.getElementById('soundToggleBtn').addEventListener('click', () => {
+          state.soundEnabled = !state.soundEnabled;
+          savePrefs();
+          applyDisplayPrefs();
+          showToast(state.soundEnabled ? '已开启打卡提示音效 🔊' : '已关闭提示音效 🔇', 'info');
+        });
+
+        document.getElementById('bigScreenToggleBtn').addEventListener('click', () => {
+          state.bigScreenMode = !state.bigScreenMode;
+          savePrefs();
+          applyDisplayPrefs();
+          showToast(state.bigScreenMode ? '已切换至 32寸大屏高清视图 📺' : '已恢复标准自适应视图', 'info');
+        });
+
+        // Auth Screen
+        document.getElementById('authTabLogin').addEventListener('click', () => {
+          document.getElementById('loginForm').classList.remove('hidden');
+          document.getElementById('registerForm').classList.add('hidden');
+          document.getElementById('authTabLogin').className = 'py-2 text-sm font-bold rounded-lg bg-white text-blue-600 shadow-sm transition';
+          document.getElementById('authTabRegister').className = 'py-2 text-sm font-bold rounded-lg text-slate-500 hover:text-slate-700 transition';
+        });
+        document.getElementById('authTabRegister').addEventListener('click', () => {
+          document.getElementById('registerForm').classList.remove('hidden');
+          document.getElementById('loginForm').classList.add('hidden');
+          document.getElementById('authTabRegister').className = 'py-2 text-sm font-bold rounded-lg bg-white text-emerald-600 shadow-sm transition';
+          document.getElementById('authTabLogin').className = 'py-2 text-sm font-bold rounded-lg text-slate-500 hover:text-slate-700 transition';
+        });
+        document.getElementById('closeAuthBtn').addEventListener('click', () => {
+          if (state.currentUser) {
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('appShell').classList.remove('hidden');
+          }
+        });
+
+        document.getElementById('avatarPicker').addEventListener('click', e => {
+          const btn = e.target.closest('[data-avatar]');
+          if (!btn) return;
+          state.selectedRegAvatar = btn.dataset.avatar;
+          renderAvatarGrid('avatarPicker', state.selectedRegAvatar, 'data-avatar');
+        });
+
+        document.getElementById('quickLoginList').addEventListener('click', e => {
+          const loginBtn = e.target.closest('[data-quick-login]');
+          if (loginBtn) { loginAs(loginBtn.dataset.quickLogin, true); return; }
+          const rmBtn = e.target.closest('[data-remove-quick]');
+          if (rmBtn) {
+            const target = rmBtn.dataset.removeQuick;
+            state.lastLogin.quickList = (state.lastLogin.quickList || []).filter(u => u !== target);
+            safeSet(KEYS.LAST_LOGIN, state.lastLogin);
+            renderQuickLoginList();
+          }
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const username = document.getElementById('loginUsername').value.trim();
+          const password = document.getElementById('loginPassword').value;
+          const remember = document.getElementById('rememberLoginCheck').checked;
+          const errEl = document.getElementById('loginError');
+          errEl.classList.add('hidden');
+
+          const acct = state.accounts[username];
+          if (!acct || acct.passwordHash !== hashPassword(username, password)) {
+            errEl.textContent = '用户名或密码错误（默认账号：taotao，密码：123456）';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          document.getElementById('loginPassword').value = '';
+          loginAs(username, remember);
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const username = document.getElementById('regUsername').value.trim();
+          const nickname = document.getElementById('regNickname').value.trim();
+          const password = document.getElementById('regPassword').value;
+          const grade = document.getElementById('regGrade').value;
+          const errEl = document.getElementById('regError');
+          errEl.classList.add('hidden');
+
+          if (!username || username.length < 2) {
+            errEl.textContent = '用户名至少需要 2 个字符';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          if (state.accounts[username]) {
+            errEl.textContent = '该用户名已存在，请换一个或直接登录';
+            errEl.classList.remove('hidden');
+            return;
+          }
+
+          state.accounts[username] = {
+            username,
+            nickname: nickname || username,
+            grade,
+            avatar: state.selectedRegAvatar,
+            passwordHash: hashPassword(username, password),
+            createdAt: new Date().toISOString(),
+            lastLoginAt: new Date().toISOString()
+          };
+          safeSet(KEYS.ACCOUNTS, state.accounts);
+          safeSet(KEYS.USER_DATA_PREFIX + username, createInitialUserData());
+          document.getElementById('registerForm').reset();
+          loginAs(username, true);
+        });
+
+        // Navigation
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          btn.addEventListener('click', () => { state.activeTab = btn.dataset.tab; renderAll(); });
+        });
+        document.getElementById('headerStarBtn').addEventListener('click', () => { state.activeTab = 'wishes'; renderAll(); });
+
+
+        // User Management Modal Events
+        document.getElementById('accountMenuBtn').addEventListener('click', () => openUserModal(state.currentUser, 'profile'));
+        document.getElementById('closeAccountModalBtn').addEventListener('click', () => document.getElementById('accountModal').classList.add('hidden'));
+        document.getElementById('userTabProfile').addEventListener('click', () => switchUserModalTab('profile'));
+        document.getElementById('userTabList').addEventListener('click', () => { renderAllUsersList(); switchUserModalTab('list'); });
+
+        document.getElementById('editAvatarPicker').addEventListener('click', e => {
+          const btn = e.target.closest('[data-edit-avatar]');
+          if (!btn) return;
+          state.selectedEditAvatar = btn.dataset.editAvatar;
+          document.getElementById('editPreviewAvatar').textContent = state.selectedEditAvatar;
+          renderAvatarGrid('editAvatarPicker', state.selectedEditAvatar, 'data-edit-avatar');
+        });
+
+        document.getElementById('editUserForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const uname = document.getElementById('editTargetUsername').value;
+          const acct = state.accounts[uname];
+          if (!acct) return;
+          const newNick = document.getElementById('editNicknameInput').value.trim();
+          const newGrade = document.getElementById('editGradeInput').value;
+          const newPwd = document.getElementById('editNewPasswordInput').value;
+          if (!newNick) return;
+
+          acct.nickname = newNick;
+          acct.grade = newGrade;
+          acct.avatar = state.selectedEditAvatar;
+          if (newPwd && newPwd.length >= 4) {
+            acct.passwordHash = hashPassword(uname, newPwd);
+          }
+          safeSet(KEYS.ACCOUNTS, state.accounts);
+          document.getElementById('accountModal').classList.add('hidden');
+          renderAll();
+          showToast(`已更新「${newNick}（${newGrade}）」的用户资料！`, 'success');
+        });
+
+        document.getElementById('acctModalAllUsersList').addEventListener('click', e => {
+          const editBtn = e.target.closest('[data-user-edit]');
+          if (editBtn) { openUserModal(editBtn.dataset.userEdit, 'profile'); return; }
+          const swBtn = e.target.closest('[data-user-switch]');
+          if (swBtn) {
+            document.getElementById('accountModal').classList.add('hidden');
+            loginAs(swBtn.dataset.userSwitch, true);
+            return;
+          }
+          const delBtn = e.target.closest('[data-user-delete]');
+          if (delBtn) {
+            const target = delBtn.dataset.userDelete;
+            const a = state.accounts[target];
+            if (!a || target === state.currentUser) return;
+            showConfirmModal({
+              icon: '⚠️',
+              title: `删除账号「${a.nickname}」？`,
+              message: `将移除账号 @${target} 及其本地打卡记录，此操作无法撤销。`,
+              okText: '确认删除',
+              onOk: () => {
+                delete state.accounts[target];
+                safeSet(KEYS.ACCOUNTS, state.accounts);
+                state.lastLogin.quickList = (state.lastLogin.quickList || []).filter(u => u !== target);
+                safeSet(KEYS.LAST_LOGIN, state.lastLogin);
+                try { window.localStorage.removeItem(KEYS.USER_DATA_PREFIX + target); } catch (err) {}
+                renderAllUsersList();
+                showToast(`已删除账号 @${target}`, 'info');
+              }
+            });
+          }
+        });
+
+        document.getElementById('acctSwitchToAuthBtn').addEventListener('click', () => {
+          document.getElementById('accountModal').classList.add('hidden');
+          openAuthScreen(true);
+        });
+        document.getElementById('acctLogoutBtn').addEventListener('click', () => {
+          document.getElementById('accountModal').classList.add('hidden');
+          state.lastLogin.autoLogin = false;
+          safeSet(KEYS.LAST_LOGIN, state.lastLogin);
+          state.currentUser = null;
+          openAuthScreen(false);
+          showToast('已退出登录，下次可一键快速登录', 'info');
+        });
+
+        // Recommended Sports Library Modal
+        const openSports = () => {
+          renderSportsLibModal();
+          document.getElementById('sportsLibModal').classList.remove('hidden');
+        };
+        document.getElementById('openSportsLibBtn').addEventListener('click', openSports);
+        document.getElementById('mgrSportsLibBtn').addEventListener('click', openSports);
+        document.getElementById('closeSportsLibBtn').addEventListener('click', () => document.getElementById('sportsLibModal').classList.add('hidden'));
+
+        document.getElementById('sportsLibGrid').addEventListener('click', e => {
+          const longBtn = e.target.closest('[data-add-sport-long]');
+          if (longBtn) {
+            const sp = RECOMMENDED_SPORTS.find(x => x.id === longBtn.dataset.addSportLong);
+            if (!sp) return;
+            const exists = state.userData.templates.everyday.some(t => t.title === sp.title);
+            if (!exists) {
+              state.userData.templates.everyday.unshift({
+                id: 'tpl_sp_' + Date.now(),
+                title: sp.title,
+                group: '每日运动',
+                category: '运动',
+                duration: sp.duration,
+                stars: sp.stars,
+                desc: sp.desc
+              });
+            }
+            syncTemplatesToDate(state.selectedDate);
+            saveUserData();
+            renderAll();
+            showToast(`已将「${sp.title}」加入每天长期运动打卡！`, 'success');
+            return;
+          }
+          const todayBtn = e.target.closest('[data-add-sport-today]');
+          if (todayBtn) {
+            const sp = RECOMMENDED_SPORTS.find(x => x.id === todayBtn.dataset.addSportToday);
+            if (!sp) return;
+            const dayRec = ensureDayRecord(state.selectedDate);
+            dayRec.tasks.unshift({
+              id: 'short_sp_' + Date.now(),
+              title: sp.title,
+              group: '今日运动',
+              category: '运动',
+              duration: sp.duration,
+              stars: sp.stars,
+              desc: sp.desc,
+              recurring: '',
+              isShortTerm: true,
+              done: false,
+              completedAt: null,
+              timeRange: null,
+              actualMinutes: 0,
+              sessions: 0
+            });
+            saveUserData();
+            checkAndUpdateFullDayBonus(state.selectedDate);
+            renderAll();
+            showToast(`已将「${sp.title}」加入 ${state.selectedDate} 打卡清单！`, 'success');
+          }
+        });
+
+        // Date Controls
+        document.getElementById('prevDayBtn').addEventListener('click', () => {
+          const d = parseDateKey(state.selectedDate);
+          d.setDate(d.getDate() - 1);
+          state.selectedDate = formatDateKey(d);
+          renderCheckinTab();
+        });
+        document.getElementById('nextDayBtn').addEventListener('click', () => {
+          const d = parseDateKey(state.selectedDate);
+          d.setDate(d.getDate() + 1);
+          state.selectedDate = formatDateKey(d);
+          renderCheckinTab();
+        });
+        document.getElementById('datePickerInput').addEventListener('change', e => {
+          if (e.target.value) { state.selectedDate = e.target.value; renderCheckinTab(); }
+        });
+        document.getElementById('goTodayBtn').addEventListener('click', () => {
+          state.selectedDate = getTodayKey();
+          renderCheckinTab();
+        });
+        document.getElementById('weekStrip').addEventListener('click', e => {
+          const btn = e.target.closest('[data-pick-date]');
+          if (!btn) return;
+          state.selectedDate = btn.dataset.pickDate;
+          renderCheckinTab();
+        });
+
+        // Filters & View Mode
+        document.getElementById('subjectFilters').addEventListener('click', e => {
+          const btn = e.target.closest('[data-filter]');
+          if (!btn) return;
+          state.subjectFilter = btn.dataset.filter;
+          renderCheckinTab();
+        });
+        document.getElementById('viewCompactBtn').addEventListener('click', () => { state.viewMode = 'compact'; renderCheckinTab(); });
+        document.getElementById('viewClassicBtn').addEventListener('click', () => { state.viewMode = 'classic'; renderCheckinTab(); });
+
+        // Daily Task List Actions
+        document.getElementById('taskListContainer').addEventListener('click', e => {
+          const doneBtn = e.target.closest('[data-quick-done]');
+          if (doneBtn) { completeTask(doneBtn.dataset.quickDone, { clientX: e.clientX, clientY: e.clientY }); return; }
+          const timerBtn = e.target.closest('[data-start-timer]');
+          if (timerBtn) { openTimerForTask(timerBtn.dataset.startTimer); return; }
+          const editBtn = e.target.closest('[data-edit-daily]');
+          if (editBtn) {
+            const dayRec = ensureDayRecord(state.selectedDate);
+            const task = dayRec.tasks.find(t => t.id === editBtn.dataset.editDaily);
+            if (task) openEditTaskModal({ mode: 'daily-edit', task, dateKey: state.selectedDate });
+            return;
+          }
+          const delBtn = e.target.closest('[data-delete-daily]');
+          if (delBtn) {
+            const id = delBtn.dataset.deleteDaily;
+            const dayRec = ensureDayRecord(state.selectedDate);
+            dayRec.tasks = dayRec.tasks.filter(t => t.id !== id);
+            saveUserData();
+            checkAndUpdateFullDayBonus(state.selectedDate);
+            renderAll();
+            showToast('已删除该打卡任务', 'info');
+          }
+        });
+
+        // Timer Modal
+        document.getElementById('closeTimerModalBtn').addEventListener('click', () => {
+          clearTimerInterval();
+          document.getElementById('timerModal').classList.add('hidden');
+        });
+        document.getElementById('timerToggleBtn').addEventListener('click', () => {
+          state.timer.paused = !state.timer.paused;
+          document.getElementById('timerToggleBtn').textContent = state.timer.paused ? '继续计时' : '暂停';
+        });
+        document.getElementById('timerFinishBtn').addEventListener('click', () => {
+          const { taskId, seconds, startedAt } = state.timer;
+          clearTimerInterval();
+          document.getElementById('timerModal').classList.add('hidden');
+          if (taskId) completeTask(taskId, { seconds, startedAt });
+        });
+
+        // Task Modal Create / Edit
+        document.getElementById('addDailyTaskBtn').addEventListener('click', () => {
+          document.getElementById('taskModalTitle').textContent = '新建打卡任务（长期 / 短期）';
+          document.getElementById('taskFormMode').value = 'create';
+          document.getElementById('taskFormEditId').value = '';
+          document.getElementById('taskFormDateKey').value = state.selectedDate;
+          document.getElementById('taskScopeRow').classList.remove('hidden');
+          document.getElementById('taskForm').reset();
+          document.getElementById('taskScopeInput').value = 'everyday';
+          document.getElementById('taskDurationInput').value = 15;
+          document.getElementById('taskStarsInput').value = 1;
+          document.getElementById('taskModal').classList.remove('hidden');
+        });
+        document.getElementById('closeTaskModalBtn').addEventListener('click', () => document.getElementById('taskModal').classList.add('hidden'));
+        document.getElementById('cancelTaskModalBtn').addEventListener('click', () => document.getElementById('taskModal').classList.add('hidden'));
+
+        document.getElementById('taskForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const mode = document.getElementById('taskFormMode').value;
+          const editId = document.getElementById('taskFormEditId').value;
+          const targetDateKey = document.getElementById('taskFormDateKey').value || state.selectedDate;
+          const scope = document.getElementById('taskScopeInput').value;
+          const payload = {
+            title: document.getElementById('taskTitleInput').value.trim(),
+            category: document.getElementById('taskCategoryInput').value,
+            group: document.getElementById('taskGroupInput').value.trim(),
+            duration: Math.max(1, Number(document.getElementById('taskDurationInput').value) || 15),
+            stars: Math.max(1, Number(document.getElementById('taskStarsInput').value) || 1),
+            desc: document.getElementById('taskDescInput').value.trim()
+          };
+          if (!payload.title) return;
+
+          if (mode === 'template-edit' && editId) {
+            const list = state.userData.templates[state.activeTemplateTab];
+            const idx = list.findIndex(t => t.id === editId);
+            if (idx >= 0) list[idx] = { ...list[idx], ...payload };
+            showToast('已更新长期打卡任务', 'success');
+          } else if (mode === 'daily-edit' && editId) {
+            const dayRec = ensureDayRecord(targetDateKey);
+            const idx = dayRec.tasks.findIndex(t => t.id === editId);
+            if (idx >= 0) dayRec.tasks[idx] = { ...dayRec.tasks[idx], ...payload };
+            showToast(`已更新 ${targetDateKey} 的打卡任务`, 'success');
+          } else if (scope === 'shortTerm') {
+            const dayRec = ensureDayRecord(targetDateKey);
+            dayRec.tasks.unshift({
+              id: 'short_' + Date.now(),
+              ...payload,
+              recurring: '',
+              isShortTerm: true,
+              done: false,
+              completedAt: null,
+              timeRange: null,
+              actualMinutes: 0,
+              sessions: 0
+            });
+            checkAndUpdateFullDayBonus(targetDateKey);
+            showToast(`已添加短期任务到 ${targetDateKey}`, 'success');
+          } else {
+            if (!state.userData.templates[scope]) state.userData.templates[scope] = [];
+            state.userData.templates[scope].push({ id: 'tpl_' + Date.now(), ...payload });
+            const selType = getTemplateTypeForDate(state.selectedDate);
+            if (scope === 'everyday' || scope === selType) {
+              syncTemplatesToDate(state.selectedDate);
+            }
+            showToast(`已创建「${getTemplateTypeLabel(scope)}」并同步生效！`, 'success');
+          }
+
+          saveUserData();
+          document.getElementById('taskModal').classList.add('hidden');
+          renderAll();
+        });
+
+        // Wishes & History Events
+        document.getElementById('wishSortSelect').addEventListener('change', renderWishesTab);
+        document.getElementById('historySearchInput').addEventListener('input', e => {
+          state.historySearch = e.target.value;
+          renderWishesTab();
+        });
+        document.getElementById('addWishBtn').addEventListener('click', () => {
+          document.getElementById('wishModalTitle').textContent = '添加新心愿';
+          document.getElementById('wishEditId').value = '';
+          document.getElementById('wishForm').reset();
+          document.getElementById('wishCostInput').value = 10;
+          document.getElementById('wishModal').classList.remove('hidden');
+        });
+        document.getElementById('closeWishModalBtn').addEventListener('click', () => document.getElementById('wishModal').classList.add('hidden'));
+        document.getElementById('cancelWishModalBtn').addEventListener('click', () => document.getElementById('wishModal').classList.add('hidden'));
+
+        document.getElementById('wishForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const editId = document.getElementById('wishEditId').value;
+          const payload = {
+            title: document.getElementById('wishTitleInput').value.trim(),
+            cost: Math.max(1, Number(document.getElementById('wishCostInput').value) || 10),
+            type: document.getElementById('wishTypeInput').value,
+            tag: document.getElementById('wishTagInput').value.trim() || '奖励',
+            icon: document.getElementById('wishIconInput').value
+          };
+          if (!payload.title) return;
+          if (editId) {
+            const idx = state.userData.wishes.findIndex(w => w.id === editId);
+            if (idx >= 0) state.userData.wishes[idx] = { ...state.userData.wishes[idx], ...payload };
+            showToast('心愿已更新', 'success');
+          } else {
+            state.userData.wishes.push({ id: 'w_' + Date.now(), ...payload, redeemed: false, redeemedAt: null });
+            showToast('已添加新心愿！', 'success');
+          }
+          saveUserData();
+          document.getElementById('wishModal').classList.add('hidden');
+          renderWishesTab();
+        });
+
+        document.getElementById('restoreDefaultWishesBtn').addEventListener('click', () => {
+          showConfirmModal({
+            icon: '🎁',
+            title: '恢复默认心愿清单？',
+            message: '这将恢复默认的 4 个示例心愿（不影响已有星星和历史兑换记录）。',
+            okText: '确认恢复',
+            onOk: () => {
+              state.userData.wishes = createDefaultWishes();
+              saveUserData();
+              renderWishesTab();
+              showToast('已恢复默认心愿清单', 'success');
+            }
+          });
+        });
+
+        document.getElementById('tab-wishes').addEventListener('click', e => {
+          const redeemBtn = e.target.closest('[data-redeem-wish]');
+          if (redeemBtn) {
+            const w = state.userData.wishes.find(x => x.id === redeemBtn.dataset.redeemWish);
+            if (!w || state.userData.stars.balance < w.cost) return;
+            showConfirmModal({
+              icon: w.icon || '🎁',
+              title: `兑换「${w.title}」？`,
+              message: `将消耗 ${w.cost} 颗星星（当前余额 ${state.userData.stars.balance} ★）${w.type === 'once' ? '。单次心愿兑换 3 天后将自动移入历史兑换记录。' : ''}`,
+              okText: '确认兑换',
+              onOk: () => {
+                state.userData.stars.balance -= w.cost;
+                state.userData.stars.spent = (state.userData.stars.spent || 0) + w.cost;
+                if (w.type === 'once') {
+                  w.redeemed = true;
+                  w.redeemedAt = new Date().toISOString();
+                }
+                state.userData.redemptions.unshift({
+                  id: 'r_' + Date.now(),
+                  wishTitle: w.title,
+                  wishType: w.type,
+                  icon: w.icon,
+                  cost: w.cost,
+                  dateStr: `${getTodayKey()} ${formatTimeHHMM(new Date())}`
+                });
+                saveUserData();
+                playChime('bonus');
+                triggerConfetti();
+                cheerMascot(`哇！恭喜兑换心愿「${w.title}」🎉`);
+                renderAll();
+                showToast(`兑换成功！恭喜实现心愿「${w.title}」🎉`, 'success');
+              }
+            });
+            return;
+          }
+          const editBtn = e.target.closest('[data-edit-wish]');
+          if (editBtn) {
+            const w = state.userData.wishes.find(x => x.id === editBtn.dataset.editWish);
+            if (!w) return;
+            document.getElementById('wishModalTitle').textContent = '编辑心愿';
+            document.getElementById('wishEditId').value = w.id;
+            document.getElementById('wishTitleInput').value = w.title;
+            document.getElementById('wishCostInput').value = w.cost;
+            document.getElementById('wishTypeInput').value = w.type;
+            document.getElementById('wishTagInput').value = w.tag;
+            document.getElementById('wishIconInput').value = w.icon;
+            document.getElementById('wishModal').classList.remove('hidden');
+            return;
+          }
+          const delBtn = e.target.closest('[data-delete-wish]');
+          if (delBtn) {
+            const id = delBtn.dataset.deleteWish;
+            state.userData.wishes = state.userData.wishes.filter(x => x.id !== id);
+            saveUserData();
+            renderWishesTab();
+            showToast('已删除该心愿', 'info');
+          }
+        });
+
+        // Task Management (CRUD + Search) Events
+        document.querySelectorAll('.tpl-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeTemplateTab = btn.dataset.tpl;
+            renderTemplatesTab();
+          });
+        });
+        document.getElementById('mgrSearchInput').addEventListener('input', e => {
+          state.mgrSearch = e.target.value;
+          renderTemplatesTab();
+        });
+        document.getElementById('mgrCategoryFilter').addEventListener('change', e => {
+          state.mgrCategory = e.target.value;
+          renderTemplatesTab();
+        });
+        document.getElementById('mgrShortDateInput').addEventListener('change', e => {
+          if (e.target.value) { state.mgrShortDate = e.target.value; renderTemplatesTab(); }
+        });
+
+        document.getElementById('addTemplateTaskBtn').addEventListener('click', () => {
+          document.getElementById('taskModalTitle').textContent = `新增任务到「${getTemplateTypeLabel(state.activeTemplateTab)}」`;
+          document.getElementById('taskFormMode').value = 'create';
+          document.getElementById('taskFormEditId').value = '';
+          document.getElementById('taskFormDateKey').value = state.activeTemplateTab === 'shortTerm' ? state.mgrShortDate : state.selectedDate;
+          document.getElementById('taskScopeRow').classList.remove('hidden');
+          document.getElementById('taskForm').reset();
+          document.getElementById('taskScopeInput').value = state.activeTemplateTab;
+          document.getElementById('taskDurationInput').value = 15;
+          document.getElementById('taskStarsInput').value = 1;
+          document.getElementById('taskModal').classList.remove('hidden');
+        });
+
+        document.getElementById('templateTaskList').addEventListener('click', e => {
+          const isShort = state.activeTemplateTab === 'shortTerm';
+          const editBtn = e.target.closest('[data-edit-mgr]');
+          if (editBtn) {
+            const id = editBtn.dataset.editMgr;
+            if (isShort) {
+              const dayRec = ensureDayRecord(state.mgrShortDate);
+              const task = dayRec.tasks.find(x => x.id === id);
+              if (task) openEditTaskModal({ mode: 'daily-edit', task, dateKey: state.mgrShortDate });
+            } else {
+              const task = state.userData.templates[state.activeTemplateTab].find(x => x.id === id);
+              if (task) openEditTaskModal({ mode: 'template-edit', task });
+            }
+            return;
+          }
+          const delBtn = e.target.closest('[data-del-mgr]');
+          if (delBtn) {
+            const id = delBtn.dataset.delMgr;
+            const listRef = isShort ? ensureDayRecord(state.mgrShortDate).tasks : state.userData.templates[state.activeTemplateTab];
+            const found = listRef.find(x => x.id === id);
+            if (!found) return;
+            showConfirmModal({
+              icon: '🗑️',
+              title: `确认删除「${found.title}」？`,
+              message: isShort ? `将从 ${state.mgrShortDate} 的任务清单中移除此项。` : '将从该长期计划模板中移除此项（不影响历史已打卡记录）。',
+              okText: '确认删除',
+              onOk: () => {
+                if (isShort) {
+                  const dayRec = ensureDayRecord(state.mgrShortDate);
+                  dayRec.tasks = dayRec.tasks.filter(x => x.id !== id);
+                  saveUserData();
+                  checkAndUpdateFullDayBonus(state.mgrShortDate);
+                  renderAll();
+                  showToast(`已从 ${state.mgrShortDate} 移除该任务`, 'info');
+                } else {
+                  state.userData.templates[state.activeTemplateTab] = state.userData.templates[state.activeTemplateTab].filter(x => x.id !== id);
+                  saveUserData();
+                  renderTemplatesTab();
+                  showToast('已从长期模板中移除', 'info');
+                }
+              }
+            });
+          }
+        });
+
+        document.getElementById('syncTemplateTodayBtn').addEventListener('click', () => {
+          const added = syncTemplatesToDate(getTodayKey());
+          showToast(added > 0 ? `已同步 ${added} 项长期任务到今日清单` : '今日清单已包含所有最新模板任务', 'success');
+        });
+        document.getElementById('resetTemplateBtn').addEventListener('click', () => {
+          showConfirmModal({
+            icon: '📋',
+            title: '恢复默认长期与周末课表？',
+            message: '将还原内置的每日运动、好习惯、校内作业、陈老师作业及周末专项计划（已打卡的历史记录不受影响）。',
+            okText: '确认恢复',
+            onOk: () => {
+              state.userData.templates = createDefaultTemplates();
+              saveUserData();
+              renderTemplatesTab();
+              showToast('已恢复默认课表模板', 'success');
+            }
+          });
+        });
+
+        // Calendar & Backup Events
+        document.getElementById('calPrevMonthBtn').addEventListener('click', () => {
+          state.calendarMonth = new Date(state.calendarMonth.getFullYear(), state.calendarMonth.getMonth() - 1, 1);
+          renderStatsTab();
+        });
+        document.getElementById('calNextMonthBtn').addEventListener('click', () => {
+          state.calendarMonth = new Date(state.calendarMonth.getFullYear(), state.calendarMonth.getMonth() + 1, 1);
+          renderStatsTab();
+        });
+        document.getElementById('monthCalendarGrid').addEventListener('click', e => {
+          const btn = e.target.closest('[data-cal-jump]');
+          if (!btn) return;
+          state.selectedDate = btn.dataset.calJump;
+          state.activeTab = 'checkin';
+          renderAll();
+        });
+
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify({
+            account: state.accounts[state.currentUser],
+            data: state.userData,
+            exportedAt: new Date().toISOString()
+          }, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `淘淘快乐打卡_${state.currentUser}_${getTodayKey()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('备份文件已导出', 'success');
+        });
+
+        document.getElementById('importJsonInput').addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(reader.result);
+              if (!parsed.data || !parsed.data.templates || !parsed.data.days) throw new Error('格式无效');
+              state.userData = parsed.data;
+              saveUserData();
+              renderAll();
+              showToast('已成功导入备份数据到当前账号！', 'success');
+            } catch (err) {
+              showToast('导入失败：请选择正确的备份 JSON 文件', 'error');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+          document.getElementById('confirmModal').classList.add('hidden');
+          state.confirmCallback = null;
+        });
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+          document.getElementById('confirmModal').classList.add('hidden');
+          if (typeof state.confirmCallback === 'function') {
+            const cb = state.confirmCallback;
+            state.confirmCallback = null;
+            cb();
+          }
+        });
+      }
+
+      // ===================== BOOTSTRAP =====================
+      function init() {
+        initPrefs();
+        initAccountsStore();
+        renderAvatarGrid('avatarPicker', state.selectedRegAvatar, 'data-avatar');
+        bindEvents();
+        startLiveClock();
+
+        if (state.lastLogin.autoLogin && state.lastLogin.username && state.accounts[state.lastLogin.username]) {
+          loginAs(state.lastLogin.username, true);
+        } else {
+          openAuthScreen(false);
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

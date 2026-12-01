@@ -1,0 +1,10 @@
+{
+  "name": "淘淘快乐打卡",
+  "short_name": "淘淘打卡",
+  "description": "小学生每日学习与运动习惯打卡，支持日常长期/短期增删改查、用户管理、心愿3日归档及多终端32寸大屏显示。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f7ff",
+  "theme_color": "#3b82f6",
+  "orientation": "any"
+}
