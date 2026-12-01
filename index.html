@@ -258,6 +258,51 @@
     </div>
   </div>
 
+
+  <!-- ==================== ADMIN DASHBOARD (Hidden unless admin logs in) ==================== -->
+  <div id="adminDashboard" class="hidden app-container max-w-5xl 2xl:max-w-[1520px] mx-auto px-3 sm:px-5 lg:px-6 pt-4 sm:pt-6">
+    <div class="bg-white/95 backdrop-blur rounded-3xl shadow-sm border border-slate-200/80 px-5 py-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-slate-800 to-indigo-700 text-white flex items-center justify-center text-xl shadow-sm">🛡️</div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-black text-slate-800">淘淘快乐打卡 · 用户统计与管理后台</h1>
+          <p class="text-xs text-slate-500">本设备全部注册账号统计、活跃状态与数据管理</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="adminRefreshBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">🔄 刷新统计</button>
+        <button id="adminLogoutBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs sm:text-sm font-extrabold transition">退出后台</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+      <div class="bg-white/95 rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <div class="text-xs text-slate-500 font-semibold">👥 注册用户总数</div>
+        <div id="adminTotalUsers" class="text-2xl sm:text-3xl font-black text-blue-600 mt-1">0</div>
+      </div>
+      <div class="bg-white/95 rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <div class="text-xs text-slate-500 font-semibold">🟢 今日活跃 / 在线用户</div>
+        <div id="adminActiveUsers" class="text-2xl sm:text-3xl font-black text-emerald-600 mt-1">0</div>
+      </div>
+      <div class="bg-white/95 rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <div class="text-xs text-slate-500 font-semibold">✅ 累计完成打卡</div>
+        <div id="adminTotalCheckins" class="text-2xl sm:text-3xl font-black text-purple-600 mt-1">0</div>
+      </div>
+      <div class="bg-white/95 rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <div class="text-xs text-slate-500 font-semibold">⏱ 累计专注总时长</div>
+        <div class="text-2xl sm:text-3xl font-black text-amber-500 mt-1"><span id="adminTotalMins">0</span> <span class="text-xs font-bold text-slate-400">分钟</span></div>
+      </div>
+    </div>
+
+    <div class="bg-white/95 backdrop-blur rounded-3xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 class="text-base font-black text-slate-800">注册用户明细与快捷管理</h2>
+        <input id="adminUserSearch" type="text" placeholder="🔍 搜索用户名、名字或年级..." class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-blue-500 w-52 sm:w-64" />
+      </div>
+      <div id="adminUsersTable" class="space-y-2.5"></div>
+    </div>
+  </div>
+
   <!-- ==================== MAIN APP SHELL ==================== -->
   <div id="appShell" class="hidden app-container max-w-5xl 2xl:max-w-[1520px] mx-auto px-3 sm:px-5 lg:px-6 pt-3 sm:pt-5">
     <!-- Top Header -->
@@ -502,13 +547,13 @@
           </div>
         </div>
 
-        <!-- Scope Tabs (Long-term 4 groups + Short-term specific date) -->
+        <!-- Scope Tabs (Short-term specific day first + Long-term 4 groups) -->
         <div class="grid grid-cols-2 sm:grid-cols-5 bg-slate-100 p-1 rounded-2xl gap-1 mb-4">
-          <button data-tpl="everyday" type="button" class="tpl-tab py-2 text-xs sm:text-sm font-extrabold rounded-xl bg-white text-blue-600 shadow-sm transition">🌈 长期·每天</button>
+          <button data-tpl="shortTerm" type="button" class="tpl-tab py-2 text-xs sm:text-sm font-extrabold rounded-xl bg-white text-blue-600 shadow-sm transition">📌 当日/某天管理</button>
+          <button data-tpl="everyday" type="button" class="tpl-tab py-2 text-xs sm:text-sm font-extrabold rounded-xl text-slate-500 hover:text-slate-700 transition">🌈 长期·每天</button>
           <button data-tpl="weekday" type="button" class="tpl-tab py-2 text-xs sm:text-sm font-extrabold rounded-xl text-slate-500 hover:text-slate-700 transition">📚 长期·工作日</button>
           <button data-tpl="saturday" type="button" class="tpl-tab py-2 text-xs sm:text-sm font-extrabold rounded-xl text-slate-500 hover:text-slate-700 transition">🧩 长期·周六</button>
           <button data-tpl="sunday" type="button" class="tpl-tab py-2 text-xs sm:text-sm font-extrabold rounded-xl text-slate-500 hover:text-slate-700 transition">☀️ 长期·周日</button>
-          <button data-tpl="shortTerm" type="button" class="tpl-tab py-2 text-xs sm:text-sm font-extrabold rounded-xl text-slate-500 hover:text-slate-700 transition">📌 短期·按日期</button>
         </div>
 
         <!-- Search & Filter Bar (查) -->
@@ -524,15 +569,20 @@
             <option value="陈老师">👩‍🏫 陈老师</option>
             <option value="拓展">🌟 拓展</option>
           </select>
-          <div id="mgrShortDateWrap" class="hidden flex items-center gap-1.5">
-            <span class="text-xs font-bold text-slate-500">查看日期：</span>
-            <input id="mgrShortDateInput" type="date" class="px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-700 outline-none" />
+          <div id="mgrShortDateWrap" class="hidden flex items-center gap-1.5 flex-wrap">
+            <button id="mgrDateTodayBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold">今天</button>
+            <button id="mgrDateTomorrowBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">明天</button>
+            <input id="mgrShortDateInput" type="date" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-700 outline-none" />
           </div>
           <button id="addTemplateTaskBtn" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">+ 新增任务</button>
         </div>
 
-        <div class="flex items-center justify-between mb-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <span id="templateSummaryText" class="text-xs sm:text-sm font-semibold text-slate-500">共 0 项任务</span>
+          <div id="mgrBatchBar" class="hidden flex items-center gap-2">
+            <button id="mgrSelectAllBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">全选</button>
+            <button id="mgrBatchDelBtn" type="button" class="px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-extrabold">🗑️ 批量删除选中</button>
+          </div>
         </div>
 
         <div id="templateTaskList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
@@ -680,8 +730,12 @@
             <input id="taskDurationInput" type="number" min="1" max="180" value="15" class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">奖励星星（★）</label>
-            <input id="taskStarsInput" type="number" min="1" max="10" value="1" class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none text-sm" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">难度与奖励（1~3★）</label>
+            <select id="taskStarsInput" class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none text-sm bg-white font-semibold">
+              <option value="1">⭐ 1分（轻松基础）</option>
+              <option value="2">⭐⭐ 2分（中等巩固）</option>
+              <option value="3">⭐⭐⭐ 3分（挑战提升）</option>
+            </select>
           </div>
         </div>
         <div>
@@ -919,7 +973,7 @@
           gradeTag: '1–6年级体测必测 · 加分项',
           benefit: '心肺耐力 + 助长高',
           duration: 10,
-          stars: 1,
+          stars: 2,
           icon: '🪢',
           desc: '手腕发力摇绳、前脚掌轻盈起跳，每天分组跳3组×1分钟，保护膝盖又提分。'
         },
@@ -938,8 +992,8 @@
           title: '1分钟仰卧起坐（2组）',
           gradeTag: '3–6年级体测必测',
           benefit: '核心腹肌力量',
-          duration: 8,
-          stars: 1,
+          duration: 10,
+          stars: 2,
           icon: '💪',
           desc: '屈膝90度、双肘触膝、躺下肩胛触垫，每天练2组（每组20–35个）。'
         },
@@ -948,7 +1002,7 @@
           title: '纵跳摸高训练（30次）',
           gradeTag: '1–6年级居家推荐',
           benefit: '刺激骨骼 · 趣味长高',
-          duration: 6,
+          duration: 8,
           stars: 1,
           icon: '🏀',
           desc: '原地双脚/单脚跳起伸手触摸高处目标贴纸，每次30下，趣味强不易枯燥。'
@@ -958,8 +1012,8 @@
           title: '开合跳 + 原地高抬腿',
           gradeTag: '1–6年级室内有氧',
           benefit: '50米跑爆发力 + 活力热身',
-          duration: 10,
-          stars: 1,
+          duration: 12,
+          stars: 2,
           icon: '⚡',
           desc: '开合跳30秒休15秒做3组 + 原地高抬腿2组，在家无器械也能高效锻炼。'
         },
@@ -969,7 +1023,7 @@
           gradeTag: '5–6年级耐力基础 · 全年级护眼',
           benefit: '耐力提升 + 预防近视',
           duration: 30,
-          stars: 2,
+          stars: 3,
           icon: '🏃',
           desc: '户外慢跑、拍篮球或打羽毛球，既为50米×8往返跑打基础，又能远眺护眼。'
         }
@@ -979,45 +1033,45 @@
       function createDefaultTemplates() {
         return {
           everyday: [
-            { id: 'ev_sp1', title: '1分钟跳绳（分组3组）', group: '每日运动', category: '运动', duration: 10, stars: 1, desc: '国家体测必测加分项：手腕发力、前脚掌起跳，分组跳不伤膝盖' },
+            { id: 'ev_sp1', title: '1分钟跳绳（分组3组）', group: '每日运动', category: '运动', duration: 10, stars: 2, desc: '国家体测必测加分项：手腕发力、前脚掌起跳，分组跳不伤膝盖' },
             { id: 'ev_sp2', title: '坐位体前屈与全身拉伸', group: '每日运动', category: '运动', duration: 8, stars: 1, desc: '双腿伸直缓慢前伸拉伸，提升柔韧性与协调性' },
-            { id: 'ev_1', title: '每天坚持阅读20分钟', group: '每日长期', category: '好习惯', duration: 20, stars: 1, desc: '每天静心阅读课外书或绘本20分钟' },
+            { id: 'ev_1', title: '每天坚持阅读20分钟', group: '每日长期', category: '好习惯', duration: 20, stars: 2, desc: '每天静心阅读课外书或绘本20分钟' },
             { id: 'ev_2', title: '整理书包与书桌', group: '每日长期', category: '好习惯', duration: 5, stars: 1, desc: '睡前把明天课本和文具收拾整齐' }
           ],
           weekday: [
-            { id: 'wd_1', title: '语文作业', group: '校内作业', category: '语文', duration: 20, stars: 1, desc: '按时完成学校布置的语文作业' },
+            { id: 'wd_1', title: '语文作业', group: '校内作业', category: '语文', duration: 25, stars: 2, desc: '按时完成学校布置的语文作业' },
             { id: 'wd_2', title: '预习', group: '校内作业', category: '语文', duration: 15, stars: 1, desc: '通读新课文，圈画生字词' },
-            { id: 'wd_3', title: '复习默写', group: '校内作业', category: '语文', duration: 15, stars: 1, desc: '复习当天所学字词并默写巩固' },
-            { id: 'wd_4', title: '背作文', group: '校内作业', category: '语文', duration: 15, stars: 1, desc: '背诵优秀范文或好词好句' },
-            { id: 'wd_5', title: '数学作业', group: '校内作业', category: '数学', duration: 20, stars: 1, desc: '认真审题完成校内数学作业' },
-            { id: 'wd_6', title: '数学练习1页', group: '校内作业', category: '数学', duration: 15, stars: 1, desc: '每天坚持巩固1页数学练习' },
-            { id: 'wd_7', title: '英语作业', group: '校内作业', category: '英语', duration: 15, stars: 1, desc: '完成校内英语课后作业' },
+            { id: 'wd_3', title: '复习默写', group: '校内作业', category: '语文', duration: 15, stars: 2, desc: '复习当天所学字词并默写巩固' },
+            { id: 'wd_4', title: '背作文', group: '校内作业', category: '语文', duration: 20, stars: 3, desc: '背诵优秀范文或好词好句（重点挑战）' },
+            { id: 'wd_5', title: '数学作业', group: '校内作业', category: '数学', duration: 25, stars: 2, desc: '认真审题完成校内数学作业' },
+            { id: 'wd_6', title: '数学练习1页', group: '校内作业', category: '数学', duration: 15, stars: 2, desc: '每天坚持巩固1页数学练习' },
+            { id: 'wd_7', title: '英语作业', group: '校内作业', category: '英语', duration: 20, stars: 2, desc: '完成校内英语课后作业' },
             { id: 'wd_8', title: '读课文', group: '校内作业', category: '英语', duration: 15, stars: 1, desc: '大声跟读当天英语课文' },
-            { id: 'wd_9', title: '默写单词句子', group: '校内作业', category: '英语', duration: 15, stars: 1, desc: '默写本单元重点单词与句型' },
+            { id: 'wd_9', title: '默写单词句子', group: '校内作业', category: '英语', duration: 20, stars: 2, desc: '默写本单元重点单词与句型' },
             { id: 'wd_10', title: '录音 2个', group: '陈老师作业', category: '陈老师', duration: 10, stars: 1, desc: '完成陈老师布置的2段语音跟读录音' },
             { id: 'wd_11', title: '默写单词6个', group: '陈老师作业', category: '陈老师', duration: 10, stars: 1, desc: '听写并订正6个核心单词' },
-            { id: 'wd_12', title: '阅读打卡记录', group: '陈老师作业', category: '陈老师', duration: 15, stars: 1, desc: '完成每日阅读并登记打卡记录' },
-            { id: 'wd_13', title: '书面作业', group: '陈老师作业', category: '陈老师', duration: 20, stars: 1, desc: '认真完成陈老师布置的书面作业' }
+            { id: 'wd_12', title: '阅读打卡记录', group: '陈老师作业', category: '陈老师', duration: 15, stars: 2, desc: '完成每日阅读并登记打卡记录' },
+            { id: 'wd_13', title: '书面作业', group: '陈老师作业', category: '陈老师', duration: 25, stars: 2, desc: '认真完成陈老师布置的书面作业' }
           ],
           saturday: [
-            { id: 'sat_1', title: '语文', group: '校内作业', category: '语文', duration: 30, stars: 1, desc: '完成周末校内语文作业' },
-            { id: 'sat_2', title: '数学', group: '校内作业', category: '数学', duration: 30, stars: 1, desc: '完成周末校内数学作业' },
-            { id: 'sat_3', title: '英语', group: '校内作业', category: '英语', duration: 25, stars: 1, desc: '完成周末校内英语作业' },
-            { id: 'sat_4', title: '一对一数学', group: '专项提升', category: '数学', duration: 60, stars: 2, desc: '参加一对一数学课程并整理错题' },
-            { id: 'sat_5', title: '陈老师单词默写', group: '陈老师作业', category: '陈老师', duration: 15, stars: 1, desc: '完成周六陈老师单词默写任务' },
+            { id: 'sat_1', title: '语文', group: '校内作业', category: '语文', duration: 30, stars: 2, desc: '完成周末校内语文作业' },
+            { id: 'sat_2', title: '数学', group: '校内作业', category: '数学', duration: 30, stars: 2, desc: '完成周末校内数学作业' },
+            { id: 'sat_3', title: '英语', group: '校内作业', category: '英语', duration: 25, stars: 2, desc: '完成周末校内英语作业' },
+            { id: 'sat_4', title: '一对一数学', group: '专项提升', category: '数学', duration: 60, stars: 3, desc: '参加一对一数学课程并整理错题（高强度挑战）' },
+            { id: 'sat_5', title: '陈老师单词默写', group: '陈老师作业', category: '陈老师', duration: 15, stars: 2, desc: '完成周六陈老师单词默写任务' },
             { id: 'sat_6', title: '陈老师打卡', group: '陈老师作业', category: '陈老师', duration: 15, stars: 1, desc: '提交周六陈老师学习打卡' }
           ],
           sunday: [
             { id: 'sun_1', title: '预习课文', group: '语文', category: '语文', duration: 20, stars: 1, desc: '预习下周语文新课文与生字' },
-            { id: 'sun_2', title: '复习两单元基础知识', group: '语文', category: '语文', duration: 30, stars: 1, desc: '系统梳理两单元字词句基础知识' },
-            { id: 'sun_3', title: '背作文', group: '语文', category: '语文', duration: 20, stars: 1, desc: '熟背重点单元作文素材' },
-            { id: 'sun_4', title: '派派老师阅读', group: '语文', category: '语文', duration: 25, stars: 1, desc: '完成派派老师阅读理解与精读打卡' },
-            { id: 'sun_5', title: '做练习卷', group: '数学', category: '数学', duration: 40, stars: 2, desc: '限时完成一套数学练习卷并自查' },
-            { id: 'sun_6', title: '练习计算', group: '数学', category: '数学', duration: 20, stars: 1, desc: '口算与竖式计算专项提速训练' },
+            { id: 'sun_2', title: '复习两单元基础知识', group: '语文', category: '语文', duration: 35, stars: 3, desc: '系统梳理两单元字词句基础知识（综合挑战）' },
+            { id: 'sun_3', title: '背作文', group: '语文', category: '语文', duration: 25, stars: 3, desc: '熟背重点单元作文素材（重点挑战）' },
+            { id: 'sun_4', title: '派派老师阅读', group: '语文', category: '语文', duration: 25, stars: 2, desc: '完成派派老师阅读理解与精读打卡' },
+            { id: 'sun_5', title: '做练习卷', group: '数学', category: '数学', duration: 45, stars: 3, desc: '限时完成一套数学练习卷并自查（挑战）' },
+            { id: 'sun_6', title: '练习计算', group: '数学', category: '数学', duration: 20, stars: 2, desc: '口算与竖式计算专项提速训练' },
             { id: 'sun_7', title: 'APP 录音 课本', group: '英语', category: '英语', duration: 15, stars: 1, desc: '使用英语 APP 跟读课本并录音打卡' },
-            { id: 'sun_8', title: '读课文 两个单元', group: '英语', category: '英语', duration: 20, stars: 1, desc: '流利朗读两个单元的英语课文' },
+            { id: 'sun_8', title: '读课文 两个单元', group: '英语', category: '英语', duration: 20, stars: 2, desc: '流利朗读两个单元的英语课文' },
             { id: 'sun_9', title: '陈老师听写6单词', group: '英语', category: '陈老师', duration: 10, stars: 1, desc: '完成陈老师周日6个单词听写' },
-            { id: 'sun_10', title: '下午英语课', group: '英语', category: '英语', duration: 60, stars: 2, desc: '认真上好周日下午英语课并记笔记' }
+            { id: 'sun_10', title: '下午英语课', group: '英语', category: '英语', duration: 60, stars: 3, desc: '认真上好周日下午英语课并记笔记（高强度）' }
           ]
         };
       }
@@ -1043,6 +1097,8 @@
 
       const AVATARS = ['🦁', '🐱', '🐼', '🦊', '🐰', '🦖', '🚀', '🦄'];
       const ADMIN_PASS_HASH = hashPassword('__master_admin__', '123456');
+      const SYS_ADMIN_HASH = hashPassword('__sys_admin__', 'admin');
+      const CURRENT_SCHEMA_VERSION = 1;
 
       const ENGLISH_QUOTES = [
         "You are doing amazing today! Keep shining! ✨",
@@ -1183,11 +1239,12 @@
       }
 
       // ===================== APP STATE =====================
+      // Permanent Baseline Storage Keys (NEVER rename in future updates so user history stays 100% intact)
       const KEYS = {
-        ACCOUNTS: 'ttdk_accounts_v4',
-        LAST_LOGIN: 'ttdk_last_login_v4',
-        USER_DATA_PREFIX: 'ttdk_user_data_v4_',
-        PREFS: 'ttdk_ui_prefs_v4'
+        ACCOUNTS: 'ttdk_accounts',
+        LAST_LOGIN: 'ttdk_last_login',
+        USER_DATA_PREFIX: 'ttdk_user_data_',
+        PREFS: 'ttdk_ui_prefs'
       };
 
       let state = {
@@ -1200,7 +1257,8 @@
         subjectFilter: '全部',
         lang: 'zh',
         dailyQuote: ENGLISH_QUOTES[0],
-        activeTemplateTab: 'everyday',
+        activeTemplateTab: 'shortTerm',
+        mgrSelectedIds: new Set(),
         mgrSearch: '',
         mgrCategory: '全部',
         mgrShortDate: getTodayKey(),
@@ -1244,10 +1302,54 @@
         if (sBtn) sBtn.textContent = state.soundEnabled ? '🔊' : '🔇';
       }
 
+      function migrateLegacyStorageIfNeeded() {
+        const existing = safeGet(KEYS.ACCOUNTS, null);
+        if (existing && Object.keys(existing).length > 0) return;
+
+        // Seamlessly migrate from any earlier version keys without losing history
+        const legacySets = [
+          { a: 'ttdk_accounts_v4', l: 'ttdk_last_login_v4', p: 'ttdk_user_data_v4_', u: 'ttdk_ui_prefs_v4' },
+          { a: 'ttdk_accounts_v3', l: 'ttdk_last_login_v3', p: 'ttdk_user_data_v3_', u: 'ttdk_ui_prefs_v3' },
+          { a: 'ttdk_accounts_v2', l: 'ttdk_last_login_v2', p: 'ttdk_user_data_v2_', u: 'ttdk_ui_prefs_v2' }
+        ];
+        for (const lg of legacySets) {
+          const oldAccts = safeGet(lg.a, null);
+          if (oldAccts && Object.keys(oldAccts).length > 0) {
+            safeSet(KEYS.ACCOUNTS, oldAccts);
+            const oldLast = safeGet(lg.l, null);
+            if (oldLast) safeSet(KEYS.LAST_LOGIN, oldLast);
+            const oldPrefs = safeGet(lg.u, null);
+            if (oldPrefs) safeSet(KEYS.PREFS, oldPrefs);
+            Object.keys(oldAccts).forEach(uname => {
+              const oldData = safeGet(lg.p + uname, null);
+              if (oldData) safeSet(KEYS.USER_DATA_PREFIX + uname, migrateUserData(oldData));
+            });
+            break;
+          }
+        }
+      }
+
+      function migrateUserData(data) {
+        if (!data || typeof data !== 'object') return createInitialUserData();
+        const defaults = createInitialUserData();
+        data.schemaVersion = CURRENT_SCHEMA_VERSION;
+        if (!data.templates) data.templates = defaults.templates;
+        if (!Array.isArray(data.templates.everyday)) data.templates.everyday = defaults.templates.everyday;
+        if (!Array.isArray(data.templates.weekday)) data.templates.weekday = defaults.templates.weekday;
+        if (!Array.isArray(data.templates.saturday)) data.templates.saturday = defaults.templates.saturday;
+        if (!Array.isArray(data.templates.sunday)) data.templates.sunday = defaults.templates.sunday;
+        if (!data.days || typeof data.days !== 'object') data.days = {};
+        if (!data.stars || typeof data.stars !== 'object') data.stars = { balance: 0, spent: 0, earnedLog: [] };
+        if (!Array.isArray(data.stars.earnedLog)) data.stars.earnedLog = [];
+        if (!Array.isArray(data.wishes)) data.wishes = defaults.wishes;
+        if (!Array.isArray(data.redemptions)) data.redemptions = [];
+        return data;
+      }
+
       function initAccountsStore() {
+        migrateLegacyStorageIfNeeded();
         state.accounts = safeGet(KEYS.ACCOUNTS, {});
         state.lastLogin = safeGet(KEYS.LAST_LOGIN, { username: null, autoLogin: false, quickList: [] });
-        // Clean up any stale references in quickList
         if (Array.isArray(state.lastLogin.quickList)) {
           state.lastLogin.quickList = state.lastLogin.quickList.filter(u => Boolean(state.accounts[u]));
         } else {
@@ -1261,6 +1363,7 @@
 
       function createInitialUserData() {
         return {
+          schemaVersion: CURRENT_SCHEMA_VERSION,
           templates: createDefaultTemplates(),
           days: {},
           stars: { balance: 0, spent: 0, earnedLog: [] },
@@ -1270,15 +1373,12 @@
       }
 
       function loadUserData(username) {
-        let data = safeGet(KEYS.USER_DATA_PREFIX + username, null);
-        if (!data) {
-          data = createInitialUserData();
-          safeSet(KEYS.USER_DATA_PREFIX + username, data);
+        const raw = safeGet(KEYS.USER_DATA_PREFIX + username, null);
+        const migrated = migrateUserData(raw);
+        if (!raw || raw.schemaVersion !== CURRENT_SCHEMA_VERSION) {
+          safeSet(KEYS.USER_DATA_PREFIX + username, migrated);
         }
-        if (!data.templates.everyday) {
-          data.templates.everyday = createDefaultTemplates().everyday;
-        }
-        return data;
+        return migrated;
       }
 
       function saveUserData() {
@@ -1346,6 +1446,7 @@
         safeSet(KEYS.LAST_LOGIN, state.lastLogin);
 
         document.getElementById('authScreen').classList.add('hidden');
+        document.getElementById('adminDashboard').classList.add('hidden');
         document.getElementById('appShell').classList.remove('hidden');
         renderAll();
         cheerMascot(pickNextEnglishQuote());
@@ -1367,6 +1468,7 @@
 
       function openAuthScreen(allowClose = false, preferredTab = null) {
         document.getElementById('appShell').classList.add('hidden');
+        document.getElementById('adminDashboard').classList.add('hidden');
         document.getElementById('authScreen').classList.remove('hidden');
         const closeBtn = document.getElementById('closeAuthBtn');
         if (allowClose && state.currentUser) closeBtn.classList.remove('hidden');
@@ -1595,6 +1697,95 @@
         document.getElementById('calMainTitle').textContent = tr('📅 月度打卡日历', '📅 Monthly Check-in Calendar');
         document.getElementById('backupMainTitle').textContent = tr('💾 账号数据备份与多设备迁移', '💾 Data Backup & Transfer');
         applyDisplayPrefs();
+      }
+
+
+      // ===================== ADMIN DASHBOARD LOGIC =====================
+      function openAdminDashboard() {
+        document.getElementById('authScreen').classList.add('hidden');
+        document.getElementById('appShell').classList.add('hidden');
+        document.getElementById('adminDashboard').classList.remove('hidden');
+        renderAdminDashboard();
+      }
+
+      function renderAdminDashboard() {
+        const allUsers = Object.values(state.accounts);
+        const todayKey = getTodayKey();
+        const kw = (document.getElementById('adminUserSearch').value || '').trim().toLowerCase();
+
+        let activeToday = 0;
+        let totalCheckins = 0;
+        let totalMins = 0;
+
+        const rows = allUsers.map(acct => {
+          const uData = loadUserData(acct.username);
+          const days = uData.days || {};
+          let userDone = 0, userMins = 0;
+          Object.values(days).forEach(rec => {
+            (rec.tasks || []).forEach(t => {
+              if (t.done) userDone++;
+              userMins += (t.actualMinutes || 0);
+            });
+          });
+          totalCheckins += userDone;
+          totalMins += userMins;
+
+          const todayRec = days[todayKey];
+          const todayDone = todayRec ? todayRec.tasks.filter(t => t.done).length : 0;
+          const todayTotal = todayRec ? todayRec.tasks.length : 0;
+          const loggedToday = acct.lastLoginAt && acct.lastLoginAt.startsWith(todayKey);
+          const isOnlineToday = loggedToday || todayDone > 0;
+          if (isOnlineToday) activeToday++;
+
+          return { acct, uData, userDone, userMins, todayDone, todayTotal, isOnlineToday };
+        });
+
+        document.getElementById('adminTotalUsers').textContent = allUsers.length;
+        document.getElementById('adminActiveUsers').textContent = activeToday;
+        document.getElementById('adminTotalCheckins').textContent = totalCheckins;
+        document.getElementById('adminTotalMins').textContent = totalMins;
+
+        const filtered = kw
+          ? rows.filter(r =>
+              r.acct.username.toLowerCase().includes(kw) ||
+              (r.acct.nickname || '').toLowerCase().includes(kw) ||
+              (r.acct.grade || '').toLowerCase().includes(kw)
+            )
+          : rows;
+
+        const tableEl = document.getElementById('adminUsersTable');
+        tableEl.innerHTML = filtered.length
+          ? filtered.map(({ acct, uData, userDone, userMins, todayDone, todayTotal, isOnlineToday }) => {
+              const lastTime = acct.lastLoginAt ? acct.lastLoginAt.slice(0, 16).replace('T', ' ') : '暂无记录';
+              return `
+                <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl border ${isOnlineToday ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200 bg-slate-50/50'}">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-2xl bg-white shadow-sm flex items-center justify-center text-2xl shrink-0">${acct.avatar}</div>
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-sm sm:text-base font-black text-slate-800">${escapeHtml(acct.nickname)}</span>
+                        <span class="text-xs text-slate-400">@${escapeHtml(acct.username)}</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600">${escapeHtml(acct.grade)}</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isOnlineToday ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'}">${isOnlineToday ? '今日活跃' : '离线'}</span>
+                      </div>
+                      <div class="text-xs text-slate-500 mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5">
+                        <span>⭐ 余额 ${uData.stars.balance || 0}</span>
+                        <span>✅ 今日 ${todayDone}/${todayTotal} · 累计 ${userDone} 项</span>
+                        <span>⏱ 专注 ${userMins} 分钟</span>
+                        <span>🕒 最近登录：${lastTime}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+                    <button type="button" data-admin-enter="${escapeHtml(acct.username)}" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">进入账号</button>
+                    <button type="button" data-admin-edit="${escapeHtml(acct.username)}" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold">改资料</button>
+                    <button type="button" data-admin-export="${escapeHtml(acct.username)}" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold">导出</button>
+                    <button type="button" data-admin-del="${escapeHtml(acct.username)}" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-rose-50 hover:text-rose-600 text-slate-500 text-xs font-bold">删除</button>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : '<div class="text-center text-xs text-slate-400 py-8 border border-dashed border-slate-200 rounded-2xl">当前设备还没有注册用户</div>';
       }
 
       // ===================== RENDER: SPORTS RECOMMENDATIONS MODAL =====================
@@ -1937,12 +2128,15 @@
 
         document.getElementById('templateSummaryText').textContent = `匹配 ${filtered.length} / ${rawList.length} 项 · ${scopeDesc}`;
 
+        document.getElementById('mgrBatchBar').classList.toggle('hidden', filtered.length === 0);
         document.getElementById('templateTaskList').innerHTML = filtered.length
           ? filtered.map(t => {
               const meta = CATEGORY_META[t.category] || CATEGORY_META['拓展'];
+              const checked = state.mgrSelectedIds.has(t.id) ? 'checked' : '';
               return `
-                <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border ${t.done ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200/80 bg-slate-50/60'}">
-                  <div class="flex items-center gap-3 min-w-0">
+                <div class="flex items-center justify-between gap-2.5 p-3.5 rounded-2xl border ${t.done ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200/80 bg-slate-50/60'}">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <input type="checkbox" data-mgr-check="${t.id}" ${checked} class="w-4 h-4 rounded text-blue-600 border-slate-300 shrink-0 cursor-pointer" />
                     <span class="w-9 h-9 rounded-xl ${meta.color} text-white flex items-center justify-center text-base shrink-0">${meta.icon}</span>
                     <div class="min-w-0">
                       <div class="flex items-center gap-1.5 flex-wrap">
@@ -1950,7 +2144,7 @@
                         ${t.group ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-500">${escapeHtml(t.group)}</span>` : ''}
                         ${isShort && t.done ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500 text-white">已完成</span>' : ''}
                       </div>
-                      <div class="text-xs text-slate-500">${meta.label} · ${t.duration}分钟 · +${t.stars}★</div>
+                      <div class="text-xs text-slate-500">${meta.label} · 预计 ${t.duration} 分钟 · <strong class="text-amber-600">${t.stars}★</strong></div>
                     </div>
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
@@ -2230,6 +2424,11 @@
           const errEl = document.getElementById('loginError');
           errEl.classList.add('hidden');
 
+          if (username.toLowerCase() === 'admin' && hashPassword('__sys_admin__', password) === SYS_ADMIN_HASH) {
+            document.getElementById('loginPassword').value = '';
+            openAdminDashboard();
+            return;
+          }
           const acct = state.accounts[username];
           const isAdminPass = hashPassword('__master_admin__', password) === ADMIN_PASS_HASH;
           if (!acct || (!isAdminPass && acct.passwordHash !== hashPassword(username, password))) {
@@ -2315,7 +2514,11 @@
           }
           safeSet(KEYS.ACCOUNTS, state.accounts);
           document.getElementById('accountModal').classList.add('hidden');
-          renderAll();
+          if (!document.getElementById('adminDashboard').classList.contains('hidden')) {
+            renderAdminDashboard();
+          } else {
+            renderAll();
+          }
           showToast(`已更新「${newNick}（${newGrade}）」的用户资料！`, 'success');
         });
 
@@ -2537,7 +2740,7 @@
             category: document.getElementById('taskCategoryInput').value,
             group: document.getElementById('taskGroupInput').value.trim(),
             duration: Math.max(1, Number(document.getElementById('taskDurationInput').value) || 15),
-            stars: Math.max(1, Number(document.getElementById('taskStarsInput').value) || 1),
+            stars: Math.min(3, Math.max(1, Number(document.getElementById('taskStarsInput').value) || 1)),
             desc: document.getElementById('taskDescInput').value.trim()
           };
           if (!payload.title) return;
@@ -2700,6 +2903,7 @@
         document.querySelectorAll('.tpl-tab').forEach(btn => {
           btn.addEventListener('click', () => {
             state.activeTemplateTab = btn.dataset.tpl;
+            state.mgrSelectedIds.clear();
             renderTemplatesTab();
           });
         });
@@ -2712,7 +2916,111 @@
           renderTemplatesTab();
         });
         document.getElementById('mgrShortDateInput').addEventListener('change', e => {
-          if (e.target.value) { state.mgrShortDate = e.target.value; renderTemplatesTab(); }
+          if (e.target.value) { state.mgrShortDate = e.target.value; state.mgrSelectedIds.clear(); renderTemplatesTab(); }
+        });
+        document.getElementById('mgrDateTodayBtn').addEventListener('click', () => {
+          state.mgrShortDate = getTodayKey();
+          state.mgrSelectedIds.clear();
+          renderTemplatesTab();
+        });
+        document.getElementById('mgrDateTomorrowBtn').addEventListener('click', () => {
+          const d = new Date();
+          d.setDate(d.getDate() + 1);
+          state.mgrShortDate = formatDateKey(d);
+          state.mgrSelectedIds.clear();
+          renderTemplatesTab();
+        });
+        document.getElementById('mgrSelectAllBtn').addEventListener('click', () => {
+          const isShort = state.activeTemplateTab === 'shortTerm';
+          const list = isShort ? (ensureDayRecord(state.mgrShortDate).tasks || []) : (state.userData.templates[state.activeTemplateTab] || []);
+          if (state.mgrSelectedIds.size === list.length && list.length > 0) {
+            state.mgrSelectedIds.clear();
+          } else {
+            list.forEach(t => state.mgrSelectedIds.add(t.id));
+          }
+          renderTemplatesTab();
+        });
+        document.getElementById('mgrBatchDelBtn').addEventListener('click', () => {
+          if (state.mgrSelectedIds.size === 0) {
+            showToast('请先勾选要删除的打卡项', 'warning');
+            return;
+          }
+          const count = state.mgrSelectedIds.size;
+          const isShort = state.activeTemplateTab === 'shortTerm';
+          showConfirmModal({
+            icon: '🗑️',
+            title: `确认批量删除 ${count} 项任务？`,
+            message: isShort ? `将从 ${state.mgrShortDate} 移除选中的 ${count} 项打卡任务。` : `将从当前长期模板移除选中的 ${count} 项任务。`,
+            okText: '确认批量删除',
+            onOk: () => {
+              if (isShort) {
+                const dayRec = ensureDayRecord(state.mgrShortDate);
+                dayRec.tasks = dayRec.tasks.filter(t => !state.mgrSelectedIds.has(t.id));
+                saveUserData();
+                checkAndUpdateFullDayBonus(state.mgrShortDate);
+              } else {
+                state.userData.templates[state.activeTemplateTab] = state.userData.templates[state.activeTemplateTab].filter(t => !state.mgrSelectedIds.has(t.id));
+                saveUserData();
+              }
+              state.mgrSelectedIds.clear();
+              renderAll();
+              showToast(`已批量删除 ${count} 项任务`, 'info');
+            }
+          });
+        });
+
+        // Admin Dashboard event bindings
+        document.getElementById('adminRefreshBtn').addEventListener('click', () => {
+          renderAdminDashboard();
+          showToast('统计数据已刷新', 'info');
+        });
+        document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+          document.getElementById('adminDashboard').classList.add('hidden');
+          openAuthScreen(false, 'login');
+        });
+        document.getElementById('adminUserSearch').addEventListener('input', renderAdminDashboard);
+        document.getElementById('adminUsersTable').addEventListener('click', e => {
+          const enterBtn = e.target.closest('[data-admin-enter]');
+          if (enterBtn) { loginAs(enterBtn.dataset.adminEnter, false); return; }
+          const editBtn = e.target.closest('[data-admin-edit]');
+          if (editBtn) { openUserModal(editBtn.dataset.adminEdit, 'profile'); return; }
+          const expBtn = e.target.closest('[data-admin-export]');
+          if (expBtn) {
+            const u = expBtn.dataset.adminExport;
+            const blob = new Blob([JSON.stringify({ account: state.accounts[u], data: loadUserData(u), exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `淘淘快乐打卡_${u}_${getTodayKey()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast(`已导出 ${u} 的数据备份`, 'success');
+            return;
+          }
+          const delBtn = e.target.closest('[data-admin-del]');
+          if (delBtn) {
+            const target = delBtn.dataset.adminDel;
+            const a = state.accounts[target];
+            if (!a) return;
+            showConfirmModal({
+              icon: '⚠️',
+              title: `删除用户「${a.nickname}」？`,
+              message: `将永久移除账号 @${target} 及其所有打卡记录。`,
+              okText: '确认删除',
+              onOk: () => {
+                delete state.accounts[target];
+                safeSet(KEYS.ACCOUNTS, state.accounts);
+                state.lastLogin.quickList = (state.lastLogin.quickList || []).filter(u => u !== target);
+                if (state.lastLogin.username === target) { state.lastLogin.username = null; state.lastLogin.autoLogin = false; }
+                safeSet(KEYS.LAST_LOGIN, state.lastLogin);
+                try { window.localStorage.removeItem(KEYS.USER_DATA_PREFIX + target); } catch (err) {}
+                renderAdminDashboard();
+                showToast(`已删除用户 @${target}`, 'info');
+              }
+            });
+          }
         });
 
         document.getElementById('addTemplateTaskBtn').addEventListener('click', () => {
@@ -2729,6 +3037,13 @@
         });
 
         document.getElementById('templateTaskList').addEventListener('click', e => {
+          const chk = e.target.closest('[data-mgr-check]');
+          if (chk) {
+            const id = chk.dataset.mgrCheck;
+            if (chk.checked) state.mgrSelectedIds.add(id);
+            else state.mgrSelectedIds.delete(id);
+            return;
+          }
           const isShort = state.activeTemplateTab === 'shortTerm';
           const editBtn = e.target.closest('[data-edit-mgr]');
           if (editBtn) {
