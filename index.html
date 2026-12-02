@@ -343,9 +343,13 @@
           <span>📺</span><span class="hidden sm:inline" id="bigScreenBtnText">大屏模式</span>
         </button>
 
-        <button id="headerStarBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 font-extrabold text-sm transition" title="查看心愿兑换">
+        <button id="headerStarBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 font-extrabold text-sm transition" title="查看积分与心愿兑换">
           <span>⭐</span>
           <span id="headerStars">0</span>
+        </button>
+        <button id="headerCashBtn" type="button" class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-extrabold text-sm transition" title="查看零花钱与提现">
+          <span>💰</span>
+          <span id="headerCash">¥0.00</span>
         </button>
 
         <button id="accountMenuBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition" title="用户管理与账号切换">
@@ -417,6 +421,27 @@
         </div>
       </div>
 
+      <!-- Daily Lucky Lottery Banner -->
+      <div class="bg-gradient-to-r from-violet-600 via-fuchsia-500 to-amber-500 rounded-2xl p-3.5 sm:p-4 text-white shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-2xl shrink-0 animate-float">🎰</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="lotteryBannerTitle" class="text-sm sm:text-base font-black">每日幸运抽奖</h3>
+              <span id="lotteryStatusPill" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-white/25">今日可抽 1 次</span>
+            </div>
+            <p id="lotteryBannerSub" class="text-xs text-white/90 mt-0.5">每天免费抽一次：可抽 0～5 积分（步长0.5）或 0～1 元零花钱（步长0.5）！</p>
+          </div>
+        </div>
+        <button id="openLotteryBtn" type="button" class="px-4 py-2 rounded-xl bg-white text-fuchsia-600 hover:bg-amber-50 font-black text-xs sm:text-sm shadow-sm transition active:scale-95 shrink-0">🎁 立即抽奖</button>
+      </div>
+
+      <!-- Non-Today Read-Only Notice -->
+      <div id="nonTodayNotice" class="hidden bg-amber-50 border border-amber-200 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-amber-800">
+        <span>📅 当前查看的是非本日日期，每日仅支持对<strong>今天</strong>的内容进行打卡；如需调整该日任务，请前往「打卡管理」。</span>
+        <button id="jumpToMgrForDateBtn" type="button" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs transition shrink-0">去修改该日任务</button>
+      </div>
+
       <!-- Filter Bar + Sports Recommendations + Add Task + Classic/Compact Toggle -->
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div id="subjectFilters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
@@ -449,33 +474,73 @@
           <button id="addWishBtn" type="button" class="px-4 py-2 rounded-xl bg-white text-orange-600 hover:bg-orange-50 font-extrabold text-xs sm:text-sm shadow-sm transition">+ 添加新心愿</button>
         </div>
 
-        <div class="bg-white text-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm relative">
-          <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-            <div class="flex items-baseline gap-2">
-              <span id="starBalanceLabel" class="text-sm font-bold text-slate-500">我的星星余额</span>
-              <span id="wishStarBalance" class="text-3xl sm:text-4xl font-black text-amber-500">0</span>
-              <span class="text-xl">⭐</span>
-            </div>
-            <div class="flex flex-wrap gap-3 text-xs sm:text-sm text-slate-500 font-semibold">
-              <span>本周：<strong id="weekEarnedStars" class="text-blue-600">+0★</strong></span>
-              <span>本月：<strong id="monthEarnedStars" class="text-emerald-600">+0★</strong></span>
-              <span>已消费：<strong id="spentStarsTotal" class="text-rose-500">0★</strong></span>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 relative">
+          <!-- Left: Star Points Card -->
+          <div class="bg-white text-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+                <div class="flex items-baseline gap-2">
+                  <span id="starBalanceLabel" class="text-sm font-bold text-slate-500">我的积分余额</span>
+                  <span id="wishStarBalance" class="text-3xl sm:text-4xl font-black text-amber-500">0</span>
+                  <span class="text-xl">⭐</span>
+                </div>
+                <div class="flex flex-wrap gap-2.5 text-xs text-slate-500 font-semibold">
+                  <span>本周：<strong id="weekEarnedStars" class="text-blue-600">+0★</strong></span>
+                  <span>本月：<strong id="monthEarnedStars" class="text-emerald-600">+0★</strong></span>
+                  <span>已消费：<strong id="spentStarsTotal" class="text-rose-500">0★</strong></span>
+                </div>
+              </div>
+
+              <div class="bg-blue-50/80 border border-blue-100 rounded-xl p-3 text-xs sm:text-sm space-y-1">
+                <div class="font-extrabold text-blue-800 flex items-center gap-1.5"><span>💡</span><span>今日还可获得</span></div>
+                <div class="flex justify-between text-slate-600">
+                  <span id="remainTasksLabel">完成今日剩余 0 个任务</span>
+                  <span id="remainTasksStars" class="font-bold text-amber-600">+0 ★</span>
+                </div>
+                <div class="flex justify-between text-slate-600">
+                  <span>完成所有任务（全勤奖励）</span>
+                  <span id="remainBonusStars" class="font-bold text-amber-600">+3 ★</span>
+                </div>
+                <div class="flex justify-between pt-1 border-t border-blue-100 font-extrabold text-blue-700">
+                  <span>今天最多还能获得</span>
+                  <span id="todayMaxRemainStars">0 ★</span>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="bg-blue-50/80 border border-blue-100 rounded-xl p-3.5 text-xs sm:text-sm space-y-1.5">
-            <div class="font-extrabold text-blue-800 flex items-center gap-1.5"><span>💡</span><span>今日还可获得</span></div>
-            <div class="flex justify-between text-slate-600">
-              <span id="remainTasksLabel">完成今日剩余 0 个任务</span>
-              <span id="remainTasksStars" class="font-bold text-amber-600">+0 ★</span>
+          <!-- Right: Cash Wallet & Exchange Card (1★ = ¥0.10) -->
+          <div class="bg-white text-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="flex items-baseline gap-2">
+                  <span id="cashBalanceLabel" class="text-sm font-bold text-slate-500">我的零花钱余额</span>
+                  <span id="wishCashBalance" class="text-3xl sm:text-4xl font-black text-emerald-600">¥0.00</span>
+                </div>
+                <button id="withdrawCashBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">💸 立即提现</button>
+              </div>
+              <div class="flex flex-wrap gap-3 text-xs text-slate-500 font-semibold mb-3">
+                <span>累计金钱兑换/抽奖：<strong id="cashEarnedTotal" class="text-emerald-600">¥0.00</strong></span>
+                <span>累计已提现：<strong id="cashWithdrawnTotal" class="text-rose-500">¥0.00</strong></span>
+              </div>
             </div>
-            <div class="flex justify-between text-slate-600">
-              <span>完成所有任务（全勤奖励）</span>
-              <span id="remainBonusStars" class="font-bold text-amber-600">+3 ★</span>
-            </div>
-            <div class="flex justify-between pt-1.5 border-t border-blue-100 font-extrabold text-blue-700">
-              <span>今天最多还能获得</span>
-              <span id="todayMaxRemainStars">0 ★</span>
+
+            <!-- Points to Cash Exchange Box -->
+            <div class="bg-emerald-50/80 border border-emerald-200/80 rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between text-xs font-extrabold text-emerald-800">
+                <span>🪙 积分兑换金钱（1 积分 = 0.1 元）</span>
+                <span id="maxExchangeHint" class="text-emerald-600">当前可兑 ¥0.00</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="exchangeStarsInput" type="number" min="1" step="0.5" placeholder="输入积分（如 10）" class="flex-1 px-3 py-1.5 rounded-lg border border-emerald-200 bg-white text-xs sm:text-sm font-bold outline-none focus:border-emerald-500" />
+                <button id="exchangeCashBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition shrink-0">兑换金钱</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-quick-ex="10" class="px-2.5 py-1 rounded-md bg-white border border-emerald-200 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold">10★→¥1</button>
+                <button type="button" data-quick-ex="20" class="px-2.5 py-1 rounded-md bg-white border border-emerald-200 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold">20★→¥2</button>
+                <button type="button" data-quick-ex="50" class="px-2.5 py-1 rounded-md bg-white border border-emerald-200 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold">50★→¥5</button>
+                <button type="button" data-quick-ex="100" class="px-2.5 py-1 rounded-md bg-white border border-emerald-200 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold">100★→¥10</button>
+              </div>
             </div>
           </div>
         </div>
@@ -867,6 +932,32 @@
     </div>
   </div>
 
+
+  <!-- ==================== DAILY LUCKY LOTTERY MODAL ==================== -->
+  <div id="lotteryModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl text-center animate-pop overflow-hidden relative">
+      <button id="closeLotteryModalBtn" type="button" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+      <div class="text-4xl mb-1 animate-float">🎰</div>
+      <h3 class="text-xl font-black text-slate-800">每日幸运大抽奖</h3>
+      <p class="text-xs text-slate-500 mt-1 mb-4">每天 1 次机会：随机抽中 <strong>0～5 积分</strong> 或 <strong>0～1 元零花钱</strong>（间隔 0.5）</p>
+
+      <!-- Mode Selector -->
+      <div class="grid grid-cols-3 bg-slate-100 p-1 rounded-xl gap-1 mb-4 text-xs font-extrabold">
+        <button type="button" data-lot-mode="both" class="lot-mode-btn py-2 rounded-lg bg-white text-fuchsia-600 shadow-sm transition">🎲 随机混合</button>
+        <button type="button" data-lot-mode="stars" class="lot-mode-btn py-2 rounded-lg text-slate-500 hover:text-slate-700 transition">⭐ 抽积分(0-5)</button>
+        <button type="button" data-lot-mode="cash" class="lot-mode-btn py-2 rounded-lg text-slate-500 hover:text-slate-700 transition">💰 抽金钱(0-1元)</button>
+      </div>
+
+      <!-- Animated Slot Box -->
+      <div class="rounded-2xl bg-gradient-to-br from-amber-50 via-fuchsia-50 to-sky-50 border-2 border-amber-200 p-6 mb-5">
+        <div id="lotterySlotText" class="text-3xl sm:text-4xl font-black text-fuchsia-600 tracking-tight min-h-[48px] flex items-center justify-center">🎁 准备好了吗？</div>
+        <div id="lotterySlotSub" class="text-xs text-slate-500 mt-2">点击下方按钮开始转动幸运抽奖！</div>
+      </div>
+
+      <button id="spinLotteryBtn" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-amber-500 hover:from-fuchsia-700 hover:to-amber-600 disabled:from-slate-300 disabled:to-slate-300 text-white font-black text-base shadow-md transition active:scale-95">✨ 开始今日抽奖</button>
+    </div>
+  </div>
+
   <!-- ==================== CONFIRM MODAL ==================== -->
   <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center animate-pop">
@@ -1078,10 +1169,16 @@
 
       function createDefaultWishes() {
         return [
-          { id: 'w_1', title: '周末去公园', cost: 30, type: 'once', tag: '活动', icon: '🎡', redeemed: false, redeemedAt: null },
-          { id: 'w_2', title: '乐高积木', cost: 20, type: 'once', tag: '玩具', icon: '🎁', redeemed: false, redeemedAt: null },
-          { id: 'w_3', title: '选晚饭菜单', cost: 8, type: 'repeat', tag: '永久', icon: '👑', redeemed: false, redeemedAt: null },
-          { id: 'w_4', title: '看一集动画片', cost: 5, type: 'repeat', tag: '永久', icon: '🎬', redeemed: false, redeemedAt: null }
+          { id: 'w_1', title: '酷炫发光魔方 / 陀螺', cost: 150, type: 'once', tag: '益智玩具', icon: '🧩', redeemed: false, redeemedAt: null },
+          { id: 'w_2', title: '奥特曼 / 宝可梦卡包一套', cost: 200, type: 'once', tag: '收藏卡牌', icon: '🃏', redeemed: false, redeemedAt: null },
+          { id: 'w_3', title: '儿童科学小实验盲盒', cost: 280, type: 'once', tag: '科学探索', icon: '🔬', redeemed: false, redeemedAt: null },
+          { id: 'w_4', title: '大中华寻宝记 / 酷炫漫画书', cost: 350, type: 'once', tag: '课外漫画', icon: '📚', redeemed: false, redeemedAt: null },
+          { id: 'w_5', title: '合金回力小赛车套装', cost: 500, type: 'once', tag: '模型车', icon: '🏎️', redeemed: false, redeemedAt: null },
+          { id: 'w_6', title: '机械机甲拼装积木盒', cost: 680, type: 'once', tag: '积木拼装', icon: '🤖', redeemed: false, redeemedAt: null },
+          { id: 'w_7', title: '四驱遥控越野小汽车', cost: 880, type: 'once', tag: '遥控玩具', icon: '🚙', redeemed: false, redeemedAt: null },
+          { id: 'w_8', title: '大型乐高战舰 / 迷你无人机', cost: 999, type: 'once', tag: '终极大奖', icon: '🛸', redeemed: false, redeemedAt: null },
+          { id: 'w_9', title: '自选周末大餐 / 冰淇淋盲盒', cost: 180, type: 'repeat', tag: '美食特权', icon: '🍦', redeemed: false, redeemedAt: null },
+          { id: 'w_10', title: '去电玩城 / 公园畅玩一次', cost: 300, type: 'repeat', tag: '周末活动', icon: '🎡', redeemed: false, redeemedAt: null }
         ];
       }
 
@@ -1098,7 +1195,10 @@
       const AVATARS = ['🦁', '🐱', '🐼', '🦊', '🐰', '🦖', '🚀', '🦄'];
       const ADMIN_PASS_HASH = hashPassword('__master_admin__', '123456');
       const SYS_ADMIN_HASH = hashPassword('__sys_admin__', 'admin');
-      const CURRENT_SCHEMA_VERSION = 1;
+      const CURRENT_SCHEMA_VERSION = 2;
+      const STAR_TO_CASH_RATE = 0.1;
+      function round1(n) { return Math.round((Number(n) || 0) * 10) / 10; }
+      function round2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
 
       const ENGLISH_QUOTES = [
         "You are doing amazing today! Keep shining! ✨",
@@ -1259,6 +1359,8 @@
         dailyQuote: ENGLISH_QUOTES[0],
         activeTemplateTab: 'shortTerm',
         mgrSelectedIds: new Set(),
+        lotteryMode: 'both',
+        lotterySpinning: false,
         mgrSearch: '',
         mgrCategory: '全部',
         mgrShortDate: getTodayKey(),
@@ -1343,6 +1445,14 @@
         if (!Array.isArray(data.stars.earnedLog)) data.stars.earnedLog = [];
         if (!Array.isArray(data.wishes)) data.wishes = defaults.wishes;
         if (!Array.isArray(data.redemptions)) data.redemptions = [];
+        if (!data.cash || typeof data.cash !== 'object') {
+          data.cash = { balance: 0, earnedTotal: 0, withdrawnTotal: 0, log: [] };
+        }
+        if (!Array.isArray(data.cash.log)) data.cash.log = [];
+        if (!data.lottery || typeof data.lottery !== 'object') {
+          data.lottery = { records: {} };
+        }
+        if (!data.lottery.records || typeof data.lottery.records !== 'object') data.lottery.records = {};
         return data;
       }
 
@@ -1368,7 +1478,9 @@
           days: {},
           stars: { balance: 0, spent: 0, earnedLog: [] },
           wishes: createDefaultWishes(),
-          redemptions: []
+          redemptions: [],
+          cash: { balance: 0, earnedTotal: 0, withdrawnTotal: 0, log: [] },
+          lottery: { records: {} }
         };
       }
 
@@ -1522,7 +1634,7 @@
 
       // ===================== STAR ACCOUNTING =====================
       function addStars(amount, reason, dateKey = state.selectedDate) {
-        state.userData.stars.balance = Math.max(0, (state.userData.stars.balance || 0) + amount);
+        state.userData.stars.balance = Math.max(0, round1((state.userData.stars.balance || 0) + amount));
         if (!Array.isArray(state.userData.stars.earnedLog)) state.userData.stars.earnedLog = [];
         state.userData.stars.earnedLog.push({ dateKey, amount, reason });
         saveUserData();
@@ -1561,7 +1673,7 @@
           if (item.dateKey && item.dateKey.startsWith(monthPrefix)) monthTotal += item.amount;
           if (item.dateKey && parseDateKey(item.dateKey) >= weekStart) weekTotal += item.amount;
         }
-        return { weekTotal: Math.max(0, weekTotal), monthTotal: Math.max(0, monthTotal), allTime: Math.max(0, allTime) };
+        return { weekTotal: Math.max(0, round1(weekTotal)), monthTotal: Math.max(0, round1(monthTotal)), allTime: Math.max(0, round1(allTime)) };
       }
 
       // ===================== RENDER: AUTH, AVATARS & USER MANAGEMENT =====================
@@ -1673,7 +1785,8 @@
         document.getElementById('headerAvatar').textContent = acct.avatar;
         document.getElementById('headerNickname').textContent = acct.nickname;
         document.getElementById('headerGradeBadge').textContent = trTerm(acct.grade);
-        document.getElementById('headerStars').textContent = state.userData.stars.balance || 0;
+        document.getElementById('headerStars').textContent = round1(state.userData.stars.balance || 0);
+        document.getElementById('headerCash').textContent = `¥${round2(state.userData.cash ? state.userData.cash.balance : 0).toFixed(2)}`;
         document.getElementById('navLabelCheckin').textContent = tr('每日打卡', 'Daily Check-in');
         document.getElementById('navLabelWishes').textContent = tr('心愿兑换', 'Wish Shop');
         document.getElementById('navLabelTemplates').textContent = tr('打卡管理', 'Task Manager');
@@ -1854,11 +1967,31 @@
         document.getElementById('weekStrip').innerHTML = html.join('');
       }
 
+      function renderLotteryBanner() {
+        const todayKey = getTodayKey();
+        const rec = state.userData.lottery && state.userData.lottery.records ? state.userData.lottery.records[todayKey] : null;
+        const pill = document.getElementById('lotteryStatusPill');
+        const sub = document.getElementById('lotteryBannerSub');
+        const btn = document.getElementById('openLotteryBtn');
+        if (rec) {
+          pill.textContent = tr('今日已抽奖', 'Drawn Today');
+          sub.textContent = tr(`今日手气：抽中 ${rec.label}（明天再来试试手气吧！）`, `Today's prize: ${rec.label} (Come back tomorrow!)`);
+          btn.textContent = tr('查看中奖', 'View Prize');
+        } else {
+          pill.textContent = tr('今日可抽 1 次', '1 Free Spin Today');
+          sub.textContent = tr('每天免费抽一次：可抽 0～5 积分（步长0.5）或 0～1 元零花钱（步长0.5）！', '1 free spin daily: Win 0–5 stars (step 0.5) or ¥0–1 cash (step 0.5)!');
+          btn.textContent = tr('🎁 立即抽奖', '🎁 Spin Now');
+        }
+      }
+
       function renderCheckinTab() {
         const dateKey = state.selectedDate;
+        const isToday = dateKey === getTodayKey();
         const dObj = parseDateKey(dateKey);
         const dayRec = ensureDayRecord(dateKey);
         const tplType = getTemplateTypeForDate(dateKey);
+        renderLotteryBanner();
+        document.getElementById('nonTodayNotice').classList.toggle('hidden', isToday);
 
         const enMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         const enDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -1964,7 +2097,9 @@
               </div>
 
               <div class="p-3 sm:p-4 flex flex-col justify-center gap-2 shrink-0">
-                ${task.done ? `
+                ${!isToday ? `
+                  <span class="px-3 py-2 rounded-xl bg-slate-100 text-slate-400 text-xs font-bold text-center select-none">${task.done ? tr('已打卡', 'Checked') : tr('仅限今日打卡', 'Today Only')}</span>
+                ` : task.done ? `
                   <button type="button" data-quick-done="${task.id}" class="px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white border border-emerald-200 text-emerald-700 text-xs font-extrabold transition">${tr('撤销打卡', 'Undo')}</button>
                 ` : `
                   <button type="button" data-quick-done="${task.id}" class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-xs sm:text-sm font-extrabold shadow-sm flex items-center justify-center gap-1 transition active:scale-95">
@@ -1994,14 +2129,22 @@
       }
 
       function renderWishesTab() {
-        const balance = state.userData.stars.balance || 0;
-        const spent = state.userData.stars.spent || 0;
+        const balance = round1(state.userData.stars.balance || 0);
+        const spent = round1(state.userData.stars.spent || 0);
         const earnedStats = getEarnedStarsStats();
+        const cashObj = state.userData.cash || { balance: 0, earnedTotal: 0, withdrawnTotal: 0, log: [] };
+        const cashBal = round2(cashObj.balance || 0);
 
         document.getElementById('wishStarBalance').textContent = balance;
         document.getElementById('weekEarnedStars').textContent = `+${earnedStats.weekTotal}★`;
         document.getElementById('monthEarnedStars').textContent = `+${earnedStats.monthTotal}★`;
         document.getElementById('spentStarsTotal').textContent = `${spent}★`;
+
+        document.getElementById('wishCashBalance').textContent = `¥${cashBal.toFixed(2)}`;
+        document.getElementById('cashEarnedTotal').textContent = `¥${round2(cashObj.earnedTotal || 0).toFixed(2)}`;
+        document.getElementById('cashWithdrawnTotal').textContent = `¥${round2(cashObj.withdrawnTotal || 0).toFixed(2)}`;
+        document.getElementById('maxExchangeHint').textContent = `当前可兑 ¥${round2(balance * STAR_TO_CASH_RATE).toFixed(2)}`;
+        document.getElementById('withdrawCashBtn').disabled = cashBal <= 0;
 
         const todayRec = ensureDayRecord(getTodayKey());
         const remainingTasks = todayRec.tasks.filter(t => !t.done);
@@ -2054,7 +2197,7 @@
                 ` : canAfford ? `
                   <button type="button" data-redeem-wish="${w.id}" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">${tr('立即兑换', 'Redeem')}</button>
                 ` : `
-                  <button type="button" disabled class="flex-1 py-2 rounded-xl bg-slate-200 text-slate-500 text-xs font-bold cursor-not-allowed">还差 ${w.cost - balance} ★</button>
+                  <button type="button" disabled class="flex-1 py-2 rounded-xl bg-slate-200 text-slate-500 text-xs font-bold cursor-not-allowed">还差 ${round1(w.cost - balance)} ★</button>
                 `}
               </div>
             </div>
@@ -2083,10 +2226,10 @@
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="text-base shrink-0">${h.icon || '🎁'}</span>
                   <span class="font-bold text-slate-700 truncate">${escapeHtml(h.wishTitle)}</span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-500 shrink-0">${h.wishType === 'repeat' ? '可重复' : '单次心愿'}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-500 shrink-0">${h.wishType === 'cash' ? '积分兑钱' : h.wishType === 'withdraw' ? '零花钱提现' : h.wishType === 'repeat' ? '可重复' : '单次心愿'}</span>
                   <span class="text-slate-400 text-xs shrink-0">${escapeHtml(h.dateStr)}</span>
                 </div>
-                <span class="font-extrabold text-rose-500 shrink-0">-${h.cost} ★</span>
+                <span class="font-extrabold ${h.wishType === 'withdraw' ? 'text-emerald-600' : 'text-rose-500'} shrink-0">${h.displayCost ? escapeHtml(h.displayCost) : '-' + h.cost + ' ★'}</span>
               </div>
             `).join('')
           : '<div class="text-xs text-slate-400 text-center py-4">暂无匹配的历史兑换记录</div>';
@@ -2255,6 +2398,7 @@
       }
 
       function openTimerForTask(taskId) {
+        if (state.selectedDate !== getTodayKey()) { showToast('仅可对本日内容进行打卡计时', 'warning'); return; }
         const dayRec = ensureDayRecord(state.selectedDate);
         const task = dayRec.tasks.find(t => t.id === taskId);
         if (!task) return;
@@ -2279,6 +2423,7 @@
       }
 
       function completeTask(taskId, opts = {}) {
+        if (state.selectedDate !== getTodayKey()) { showToast('每日只可对本日内容进行打卡，其他日期请去「打卡管理」修改任务', 'warning'); return; }
         const dayRec = ensureDayRecord(state.selectedDate);
         const task = dayRec.tasks.find(t => t.id === taskId);
         if (!task) return;
@@ -2480,6 +2625,191 @@
           btn.addEventListener('click', () => { state.activeTab = btn.dataset.tab; renderAll(); });
         });
         document.getElementById('headerStarBtn').addEventListener('click', () => { state.activeTab = 'wishes'; renderAll(); });
+        document.getElementById('headerCashBtn').addEventListener('click', () => { state.activeTab = 'wishes'; renderAll(); });
+        document.getElementById('jumpToMgrForDateBtn').addEventListener('click', () => {
+          state.activeTab = 'templates';
+          state.activeTemplateTab = 'shortTerm';
+          state.mgrShortDate = state.selectedDate;
+          state.mgrSelectedIds.clear();
+          renderAll();
+        });
+
+        // Daily Lucky Lottery Events
+        function renderLotteryModalState() {
+          const todayKey = getTodayKey();
+          const rec = state.userData.lottery.records[todayKey];
+          document.querySelectorAll('.lot-mode-btn').forEach(b => {
+            const active = b.dataset.lotMode === state.lotteryMode;
+            b.className = active
+              ? 'lot-mode-btn py-2 rounded-lg bg-white text-fuchsia-600 shadow-sm transition'
+              : 'lot-mode-btn py-2 rounded-lg text-slate-500 hover:text-slate-700 transition';
+          });
+          const spinBtn = document.getElementById('spinLotteryBtn');
+          if (rec) {
+            document.getElementById('lotterySlotText').textContent = `🎉 ${rec.label}`;
+            document.getElementById('lotterySlotSub').textContent = `今日（${todayKey}）已抽奖，明天再来试试手气吧！`;
+            spinBtn.disabled = true;
+            spinBtn.textContent = '今日已抽奖';
+          } else {
+            document.getElementById('lotterySlotText').textContent = '🎁 准备好了吗？';
+            document.getElementById('lotterySlotSub').textContent = '点击下方按钮开始转动幸运抽奖！';
+            spinBtn.disabled = false;
+            spinBtn.textContent = '✨ 开始今日抽奖';
+          }
+        }
+
+        document.getElementById('openLotteryBtn').addEventListener('click', () => {
+          renderLotteryModalState();
+          document.getElementById('lotteryModal').classList.remove('hidden');
+        });
+        document.getElementById('closeLotteryModalBtn').addEventListener('click', () => {
+          if (state.lotterySpinning) return;
+          document.getElementById('lotteryModal').classList.add('hidden');
+        });
+        document.querySelectorAll('.lot-mode-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (state.lotterySpinning) return;
+            state.lotteryMode = btn.dataset.lotMode;
+            renderLotteryModalState();
+          });
+        });
+
+        document.getElementById('spinLotteryBtn').addEventListener('click', () => {
+          const todayKey = getTodayKey();
+          if (state.lotterySpinning || state.userData.lottery.records[todayKey]) return;
+
+          const starPool = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
+          const cashPool = [0, 0.5, 1];
+          let chosenType = state.lotteryMode;
+          if (chosenType === 'both') chosenType = Math.random() < 0.5 ? 'stars' : 'cash';
+
+          const finalVal = chosenType === 'stars'
+            ? starPool[Math.floor(Math.random() * starPool.length)]
+            : cashPool[Math.floor(Math.random() * cashPool.length)];
+          const finalLabel = chosenType === 'stars'
+            ? (finalVal > 0 ? `+${finalVal} 积分 ⭐` : '0 积分（明天加油！）')
+            : (finalVal > 0 ? `+${finalVal.toFixed(1)} 元 💰` : '0 元（明天手气更好！）');
+
+          state.lotterySpinning = true;
+          const spinBtn = document.getElementById('spinLotteryBtn');
+          spinBtn.disabled = true;
+          spinBtn.textContent = '正在抽奖...';
+
+          const previewItems = ['+0.5 积分 ⭐', '+1.5 积分 ⭐', '+3 积分 ⭐', '+5 积分 ⭐', '+0.5 元 💰', '+1.0 元 💰', '0 积分', '+2.5 积分 ⭐'];
+          let ticks = 0;
+          const slotEl = document.getElementById('lotterySlotText');
+          const iv = setInterval(() => {
+            slotEl.textContent = previewItems[ticks % previewItems.length];
+            ticks++;
+            if (ticks >= 16) {
+              clearInterval(iv);
+              state.lotterySpinning = false;
+              state.userData.lottery.records[todayKey] = {
+                type: chosenType,
+                amount: finalVal,
+                label: finalLabel,
+                at: new Date().toISOString()
+              };
+              if (chosenType === 'stars' && finalVal > 0) {
+                addStars(finalVal, '每日幸运抽奖', todayKey);
+              } else if (chosenType === 'cash' && finalVal > 0) {
+                state.userData.cash.balance = round2((state.userData.cash.balance || 0) + finalVal);
+                state.userData.cash.earnedTotal = round2((state.userData.cash.earnedTotal || 0) + finalVal);
+                state.userData.cash.log.unshift({ type: 'lottery', amount: finalVal, dateStr: `${todayKey} ${formatTimeHHMM(new Date())}` });
+              }
+              saveUserData();
+              renderLotteryModalState();
+              renderAll();
+              if (finalVal > 0) {
+                playChime('bonus');
+                triggerConfetti();
+                showToast(`恭喜抽中 ${finalLabel}！`, 'success');
+              } else {
+                showToast('今天差一点点，明天再来抽大奖吧！', 'info');
+              }
+            }
+          }, 75);
+        });
+
+        // Quick Points-to-Cash Buttons & Exchange Submit
+        document.querySelectorAll('[data-quick-ex]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('exchangeStarsInput').value = btn.dataset.quickEx;
+          });
+        });
+
+        document.getElementById('exchangeCashBtn').addEventListener('click', () => {
+          const starsToUse = round1(Number(document.getElementById('exchangeStarsInput').value));
+          const curStars = round1(state.userData.stars.balance || 0);
+          if (!starsToUse || starsToUse <= 0) {
+            showToast('请输入要兑换的积分数量', 'warning');
+            return;
+          }
+          if (starsToUse > curStars) {
+            showToast(`积分不足（当前余额 ${curStars} ★）`, 'error');
+            return;
+          }
+          const cashGain = round2(starsToUse * STAR_TO_CASH_RATE);
+          showConfirmModal({
+            icon: '🪙',
+            title: `用 ${starsToUse} 积分兑换 ¥${cashGain.toFixed(2)}？`,
+            message: `按 1 积分 = 0.1 元折算，兑换后将存入你的零花钱余额。`,
+            okText: '确认兑换',
+            onOk: () => {
+              state.userData.stars.balance = Math.max(0, round1(curStars - starsToUse));
+              state.userData.stars.spent = round1((state.userData.stars.spent || 0) + starsToUse);
+              state.userData.cash.balance = round2((state.userData.cash.balance || 0) + cashGain);
+              state.userData.cash.earnedTotal = round2((state.userData.cash.earnedTotal || 0) + cashGain);
+              state.userData.redemptions.unshift({
+                id: 'ex_' + Date.now(),
+                wishTitle: `积分兑换零花钱（¥${cashGain.toFixed(2)}）`,
+                wishType: 'cash',
+                icon: '🪙',
+                cost: starsToUse,
+                displayCost: `-${starsToUse} ★ → +¥${cashGain.toFixed(2)}`,
+                dateStr: `${getTodayKey()} ${formatTimeHHMM(new Date())}`
+              });
+              saveUserData();
+              document.getElementById('exchangeStarsInput').value = '';
+              playChime('bonus');
+              renderAll();
+              showToast(`兑换成功！零花钱 +¥${cashGain.toFixed(2)} 💰`, 'success');
+            }
+          });
+        });
+
+        // Withdraw Cash Button (Resets cash balance to 0)
+        document.getElementById('withdrawCashBtn').addEventListener('click', () => {
+          const cashBal = round2(state.userData.cash.balance || 0);
+          if (cashBal <= 0) {
+            showToast('当前零花钱余额为 ¥0.00，暂无法提现', 'warning');
+            return;
+          }
+          showConfirmModal({
+            icon: '💸',
+            title: `确认提现 ¥${cashBal.toFixed(2)}？`,
+            message: '家长发完零花钱后点击确认，当前零花钱余额将清零并记入历史记录。',
+            okText: '确认提现并清零',
+            onOk: () => {
+              state.userData.cash.withdrawnTotal = round2((state.userData.cash.withdrawnTotal || 0) + cashBal);
+              state.userData.cash.balance = 0;
+              state.userData.redemptions.unshift({
+                id: 'wd_' + Date.now(),
+                wishTitle: `零花钱提现（¥${cashBal.toFixed(2)}）`,
+                wishType: 'withdraw',
+                icon: '💸',
+                cost: 0,
+                displayCost: `已提现 ¥${cashBal.toFixed(2)}`,
+                dateStr: `${getTodayKey()} ${formatTimeHHMM(new Date())}`
+              });
+              saveUserData();
+              playChime('bonus');
+              triggerConfetti();
+              renderAll();
+              showToast(`提现成功 ¥${cashBal.toFixed(2)}，零花钱余额已清零！`, 'success');
+            }
+          });
+        });
 
 
         // User Management Modal Events
@@ -2851,8 +3181,8 @@
               message: `将消耗 ${w.cost} 颗星星（当前余额 ${state.userData.stars.balance} ★）${w.type === 'once' ? '。单次心愿兑换 3 天后将自动移入历史兑换记录。' : ''}`,
               okText: '确认兑换',
               onOk: () => {
-                state.userData.stars.balance -= w.cost;
-                state.userData.stars.spent = (state.userData.stars.spent || 0) + w.cost;
+                state.userData.stars.balance = Math.max(0, round1(state.userData.stars.balance - w.cost));
+                state.userData.stars.spent = round1((state.userData.stars.spent || 0) + w.cost);
                 if (w.type === 'once') {
                   w.redeemed = true;
                   w.redeemedAt = new Date().toISOString();
