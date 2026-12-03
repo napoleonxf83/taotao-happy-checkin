@@ -1967,20 +1967,39 @@
         document.getElementById('weekStrip').innerHTML = html.join('');
       }
 
+      function isTodayAllTasksCompleted() {
+        const todayRec = ensureDayRecord(getTodayKey());
+        return todayRec.tasks.length > 0 && todayRec.tasks.every(t => t.done);
+      }
+
       function renderLotteryBanner() {
         const todayKey = getTodayKey();
+        const todayRec = ensureDayRecord(todayKey);
+        const remainCount = todayRec.tasks.filter(t => !t.done).length;
+        const allDone = todayRec.tasks.length > 0 && remainCount === 0;
         const rec = state.userData.lottery && state.userData.lottery.records ? state.userData.lottery.records[todayKey] : null;
         const pill = document.getElementById('lotteryStatusPill');
         const sub = document.getElementById('lotteryBannerSub');
         const btn = document.getElementById('openLotteryBtn');
+
         if (rec) {
           pill.textContent = tr('今日已抽奖', 'Drawn Today');
           sub.textContent = tr(`今日手气：抽中 ${rec.label}（明天再来试试手气吧！）`, `Today's prize: ${rec.label} (Come back tomorrow!)`);
+          btn.disabled = false;
+          btn.className = 'px-4 py-2 rounded-xl bg-white text-fuchsia-600 hover:bg-amber-50 font-black text-xs sm:text-sm shadow-sm transition active:scale-95 shrink-0';
           btn.textContent = tr('查看中奖', 'View Prize');
-        } else {
-          pill.textContent = tr('今日可抽 1 次', '1 Free Spin Today');
-          sub.textContent = tr('每天免费抽一次：可抽 0～5 积分（步长0.5）或 0～1 元零花钱（步长0.5）！', '1 free spin daily: Win 0–5 stars (step 0.5) or ¥0–1 cash (step 0.5)!');
+        } else if (allDone) {
+          pill.textContent = tr('已解锁 · 可抽 1 次', 'Unlocked · 1 Spin');
+          sub.textContent = tr('太棒了！今日任务已全部完成，快抽 0～5 积分或 0～1 元零花钱！', 'All tasks done! Spin now for 0–5 stars or ¥0–1 cash!');
+          btn.disabled = false;
+          btn.className = 'px-4 py-2 rounded-xl bg-white text-fuchsia-600 hover:bg-amber-50 font-black text-xs sm:text-sm shadow-sm transition active:scale-95 shrink-0 animate-bounce';
           btn.textContent = tr('🎁 立即抽奖', '🎁 Spin Now');
+        } else {
+          pill.textContent = tr(`未解锁 · 还差 ${remainCount} 项`, `Locked · ${remainCount} Left`);
+          sub.textContent = tr('完成今日所有打卡任务后即可解锁幸运抽奖（0～5 积分或 0～1 元零花钱）！', 'Complete all of today\'s tasks to unlock the daily lucky draw!');
+          btn.disabled = true;
+          btn.className = 'px-4 py-2 rounded-xl bg-white/30 text-white/90 font-extrabold text-xs sm:text-sm cursor-not-allowed shrink-0';
+          btn.textContent = tr('🔒 完成全部解锁', '🔒 Finish All First');
         }
       }
 
@@ -2659,6 +2678,12 @@
         }
 
         document.getElementById('openLotteryBtn').addEventListener('click', () => {
+          const todayKey = getTodayKey();
+          const rec = state.userData.lottery && state.userData.lottery.records ? state.userData.lottery.records[todayKey] : null;
+          if (!rec && !isTodayAllTasksCompleted()) {
+            showToast(tr('请先完成今日全部打卡任务后再来抽奖哦！', 'Complete all tasks today to unlock the lucky draw!'), 'warning');
+            return;
+          }
           renderLotteryModalState();
           document.getElementById('lotteryModal').classList.remove('hidden');
         });
@@ -2677,6 +2702,10 @@
         document.getElementById('spinLotteryBtn').addEventListener('click', () => {
           const todayKey = getTodayKey();
           if (state.lotterySpinning || state.userData.lottery.records[todayKey]) return;
+          if (!isTodayAllTasksCompleted()) {
+            showToast(tr('请先完成今日全部打卡任务后再来抽奖哦！', 'Complete all tasks today first!'), 'warning');
+            return;
+          }
 
           const starPool = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
           const cashPool = [0, 0.5, 1];
